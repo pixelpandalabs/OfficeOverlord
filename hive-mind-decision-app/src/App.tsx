@@ -5,12 +5,14 @@ import GrowthChart from './components/GrowthChart';
 import HiveRun from './components/HiveRun';
 import HoldingDetail from './components/HoldingDetail';
 import Journal from './components/Journal';
+import PortfolioEditor from './components/PortfolioEditor';
 import { appendJournalEntry, loadJournal, saveJournal } from './domain/journal';
 import { marketFacts, sampleHoldings, watchlistFacts } from './domain/sampleData';
 import type { HiveRecommendation } from './domain/types';
 import './styles.css';
 
 export default function App() {
+  const [holdings, setHoldings] = useState(() => sampleHoldings.map((holding) => ({ ...holding })));
   const [journalEntries, setJournalEntries] = useState(() => loadJournal());
 
   const handleSaveDecision = (recommendation: HiveRecommendation) => {
@@ -47,13 +49,14 @@ export default function App() {
 
       <div className="app-layout">
         <div className="primary-column">
-          <GrowthChart holdings={sampleHoldings} />
-          <Dashboard holdings={sampleHoldings} />
-          <HiveRun holdings={sampleHoldings} candidates={marketFacts} onSave={handleSaveDecision} />
+          <GrowthChart holdings={holdings} />
+          <Dashboard holdings={holdings} />
+          <HiveRun holdings={holdings} candidates={marketFacts} onSave={handleSaveDecision} />
         </div>
 
         <aside className="secondary-column" aria-label="Holdings and education">
           <Journal entries={journalEntries} onUpdateAction={handleUpdateJournalAction} />
+          <PortfolioEditor holdings={holdings} onChange={setHoldings} />
 
           <section className="panel holdings-panel" aria-labelledby="holdings-heading">
             <div className="section-heading">
@@ -61,7 +64,7 @@ export default function App() {
               <h2 id="holdings-heading">Current positions</h2>
             </div>
             <div className="holding-list">
-              {sampleHoldings.map((holding) => (
+              {holdings.map((holding) => (
                 <HoldingDetail holding={holding} key={holding.ticker} />
               ))}
             </div>

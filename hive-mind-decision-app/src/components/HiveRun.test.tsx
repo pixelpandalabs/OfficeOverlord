@@ -7,6 +7,31 @@ import { marketFacts, sampleHoldings } from '../domain/sampleData';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 describe('HiveRun', () => {
+  it('lets the user switch to extra money mode for one-off decisions', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<HiveRun candidates={marketFacts} holdings={sampleHoldings} onSave={() => undefined} />);
+    });
+
+    expect(container.textContent).toContain('Paycheck plan');
+    expect(container.textContent).toContain('Extra money');
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-mode="extra"]')?.click();
+    });
+
+    expect(container.textContent).toContain('One-time cash decision');
+    expect(container.querySelector<HTMLInputElement>('[data-testid="hive-amount-input"]')?.value).toBe('50');
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
   it('shows the hive details tab with agent inputs after it is selected', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);

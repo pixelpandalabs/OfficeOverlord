@@ -43,6 +43,18 @@ button:hover {
   background: #23936f;
 }
 
+.quiet-button {
+  border-color: #36514b;
+  background: #0e1715;
+  color: #aec2bb;
+}
+
+.quiet-button:hover {
+  border-color: #49b58f;
+  background: #173b31;
+  color: #bff5dd;
+}
+
 .app-shell {
   min-height: 100vh;
   padding: 32px;
@@ -274,6 +286,31 @@ h3 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 18px;
+}
+
+.mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mode-button {
+  border-color: #36514b;
+  background: #0e1715;
+  color: #aec2bb;
+}
+
+.mode-button[aria-pressed="true"] {
+  border-color: #49b58f;
+  background: #173b31;
+  color: #bff5dd;
+}
+
+.mode-note {
+  margin-bottom: 16px;
+  color: #aec2bb;
+  line-height: 1.5;
 }
 
 .hive-controls label {
@@ -597,6 +634,60 @@ select:focus {
   gap: 12px;
 }
 
+.editor-heading {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.portfolio-editor-list {
+  display: grid;
+  gap: 12px;
+}
+
+.portfolio-editor-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #263b37;
+  border-radius: 8px;
+  background: #0f1816;
+}
+
+.holding-row-title {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.holding-row-title strong {
+  color: #f5fbf8;
+  font-size: 1rem;
+}
+
+.holding-row-title span {
+  color: #66e0a7;
+  font-weight: 800;
+}
+
+.portfolio-editor-row label {
+  display: grid;
+  gap: 6px;
+  color: #9fb4ad;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.portfolio-editor-row .quiet-button {
+  align-self: end;
+}
+
 .holding-card {
   padding: 16px;
 }
@@ -680,8 +771,13 @@ details p {
   .metric-grid,
   .hive-controls,
   .recommendation-grid,
+  .portfolio-editor-row,
   .details-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .editor-heading {
+    display: grid;
   }
 
   .agent-list-heading {

@@ -17,9 +17,11 @@ const formatCurrency = (amount: number) =>
 
 const riskModes: RiskMode[] = ['conservative', 'balanced', 'aggressive'];
 type HiveRunTab = 'recommendation' | 'details';
+type ContributionMode = 'paycheck' | 'extra';
 
 export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) {
   const [amountInput, setAmountInput] = useState('100');
+  const [contributionMode, setContributionMode] = useState<ContributionMode>('paycheck');
   const [riskMode, setRiskMode] = useState<RiskMode>('balanced');
   const [activeTab, setActiveTab] = useState<HiveRunTab>('recommendation');
   const [activeTicker, setActiveTicker] = useState('All');
@@ -59,9 +61,17 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
           candidates,
         }),
         userAction: 'planned',
-        userActionNote: 'Saved from the manual Robinhood checklist for later review.',
+        userActionNote:
+          contributionMode === 'extra'
+            ? 'Saved from extra money mode for one-time manual review.'
+            : 'Saved from the manual Robinhood checklist for later review.',
       },
     );
+
+  const updateContributionMode = (mode: ContributionMode) => {
+    setContributionMode(mode);
+    setAmountInput(mode === 'extra' ? '50' : '100');
+  };
 
   return (
     <section className="panel hive-panel" aria-labelledby="hive-heading">
@@ -70,10 +80,38 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
         <h2 id="hive-heading">Contribution recommendation</h2>
       </div>
 
+      <div className="mode-toggle" aria-label="Investment mode">
+        <button
+          aria-pressed={contributionMode === 'paycheck'}
+          className="mode-button"
+          data-mode="paycheck"
+          onClick={() => updateContributionMode('paycheck')}
+          type="button"
+        >
+          Paycheck plan
+        </button>
+        <button
+          aria-pressed={contributionMode === 'extra'}
+          className="mode-button"
+          data-mode="extra"
+          onClick={() => updateContributionMode('extra')}
+          type="button"
+        >
+          Extra money
+        </button>
+      </div>
+
+      {contributionMode === 'extra' ? (
+        <p className="mode-note">One-time cash decision. Use this when you have extra money outside the paycheck plan.</p>
+      ) : (
+        <p className="mode-note">Recurring paycheck plan. This keeps the default contribution focused on habit building.</p>
+      )}
+
       <div className="hive-controls">
         <label>
-          Amount
+          {contributionMode === 'extra' ? 'Extra amount' : 'Paycheck amount'}
           <input
+            data-testid="hive-amount-input"
             min="0"
             step="25"
             type="number"
