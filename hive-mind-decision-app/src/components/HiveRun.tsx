@@ -206,12 +206,14 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
           </div>
 
           <div className="agent-breakdown-list" data-testid="agent-breakdown-list">
-            <div className="agent-breakdown-header" aria-hidden="true">
-              <span>Agent</span>
-              <span>Ticker</span>
-              <span>Score</span>
-              <span>Confidence</span>
-              <span>Analysis</span>
+            <div className="agent-list-heading">
+              <div>
+                <p className="eyebrow">Ranked opinions</p>
+                <h4>Agent views by score</h4>
+              </div>
+              <span>
+                Showing {sortedOpinions.length} {activeTicker === 'All' ? 'opinions' : `${activeTicker} opinions`}
+              </span>
             </div>
             {sortedOpinions.map((opinion) => (
               <article className="agent-card" key={`${opinion.ticker}-${opinion.agentName}`}>

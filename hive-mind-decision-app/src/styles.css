@@ -496,16 +496,29 @@ select:focus {
   gap: 10px;
 }
 
-.agent-breakdown-header {
-  display: grid;
-  grid-template-columns: 1.1fr 0.5fr 0.55fr 0.75fr 1.4fr;
-  gap: 10px;
-  padding: 0 12px;
+.agent-list-heading {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid #263b37;
+  border-radius: 8px;
+  background: #111b22;
+}
+
+.agent-list-heading h4 {
+  margin: 0;
+  color: #eef7f2;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.agent-list-heading span {
+  flex: 0 0 auto;
   color: #9fb4ad;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .agent-card {
@@ -671,8 +684,9 @@ details p {
     grid-template-columns: 1fr;
   }
 
-  .agent-breakdown-header {
-    display: none;
+  .agent-list-heading {
+    display: grid;
+    align-items: start;
   }
 
   .panel {
