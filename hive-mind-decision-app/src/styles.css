@@ -419,7 +419,8 @@ h3 {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-height: 42px;
   border: 1px solid var(--border);
@@ -431,10 +432,16 @@ select {
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   border-color: rgb(102 224 167 / 78%);
   outline: 2px solid rgb(73 181 143 / 28%);
   outline-offset: 2px;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
 }
 
 .recommendation-summary {
@@ -518,6 +525,81 @@ select:focus {
 .decision-brief-grid p {
   margin-bottom: 0;
   color: #c3d1cc;
+  line-height: 1.5;
+}
+
+.one-off-panel {
+  border-color: rgb(243 213 138 / 26%);
+  background:
+    linear-gradient(150deg, rgb(28 31 29 / 96%) 0%, rgb(10 17 22 / 98%) 66%),
+    var(--surface);
+}
+
+.one-off-panel::before {
+  height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--accent), transparent);
+}
+
+.one-off-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.one-off-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.one-off-request-label {
+  grid-column: 1 / -1;
+}
+
+.one-off-answer {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid rgb(102 224 167 / 28%);
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, rgb(16 37 31 / 90%), rgb(9 15 19 / 96%)),
+    var(--surface-deep);
+}
+
+.one-off-answer h3 {
+  margin-bottom: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.one-off-idea-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.one-off-idea-card {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgb(61 117 104 / 30%);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgb(15 24 22 / 96%), rgb(8 14 17 / 96%)),
+    var(--surface-deep);
+}
+
+.one-off-idea-card p,
+.one-off-next-step {
+  margin-bottom: 0;
+  color: var(--soft);
   line-height: 1.5;
 }
 
@@ -1009,6 +1091,8 @@ details p {
   .recommendation-grid,
   .portfolio-editor-row,
   .decision-brief-grid,
+  .one-off-form,
+  .one-off-idea-list,
   .details-metrics {
     grid-template-columns: 1fr;
   }

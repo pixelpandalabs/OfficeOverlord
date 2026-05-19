@@ -79,3 +79,26 @@ export const marketFacts: MarketFact[] = [
 ];
 
 export const watchlistFacts: MarketFact[] = marketFacts.filter((candidate) => candidate.ticker !== 'VOO');
+
+export const cryptoFacts: MarketFact[] = [
+  {
+    ticker: 'BTC',
+    summary: 'Bitcoin is the largest crypto asset and is often treated as a speculative digital store-of-value candidate.',
+    fundamentalsScore: 72,
+    momentumScore: 68,
+    sentimentScore: 64,
+    macroFitScore: 58,
+    volatilityScore: 92,
+    riskNotes: ['Crypto can move sharply in either direction.', 'Regulatory and custody risks are higher than broad ETFs.'],
+  },
+  {
+    ticker: 'ETH',
+    summary: 'Ethereum supports smart-contract activity, but its price can still behave like a high-volatility risk asset.',
+    fundamentalsScore: 68,
+    momentumScore: 64,
+    sentimentScore: 62,
+    macroFitScore: 55,
+    volatilityScore: 94,
+    riskNotes: ['Network competition and crypto-market drawdowns can be severe.', 'Position sizing matters more than conviction.'],
+  },
+];

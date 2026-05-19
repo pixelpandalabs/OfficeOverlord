@@ -5,10 +5,11 @@ import GrowthChart from './components/GrowthChart';
 import HiveRun from './components/HiveRun';
 import HoldingDetail from './components/HoldingDetail';
 import Journal from './components/Journal';
+import OneOffHiveAsk from './components/OneOffHiveAsk';
 import PortfolioEditor from './components/PortfolioEditor';
 import { appendJournalEntry, loadJournal, saveJournal } from './domain/journal';
 import { loadHoldings, resetHoldings, saveHoldings } from './domain/portfolioStorage';
-import { marketFacts, watchlistFacts } from './domain/sampleData';
+import { cryptoFacts, marketFacts, watchlistFacts } from './domain/sampleData';
 import type { HiveRecommendation } from './domain/types';
 import './styles.css';
 
@@ -58,6 +59,7 @@ export default function App() {
         <div className="primary-column">
           <GrowthChart holdings={holdings} />
           <Dashboard holdings={holdings} />
+          <OneOffHiveAsk stockCandidates={marketFacts} cryptoCandidates={cryptoFacts} onSave={handleSaveDecision} />
           <HiveRun holdings={holdings} candidates={marketFacts} onSave={handleSaveDecision} />
         </div>
 
