@@ -511,6 +511,34 @@ select:focus {
   border-top: 1px solid #263b37;
 }
 
+.next-steps {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #2e5a4f;
+  border-radius: 8px;
+  background: #10251f;
+}
+
+.next-steps h3 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.next-steps ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.next-steps li {
+  margin-bottom: 8px;
+  color: #c3d1cc;
+  line-height: 1.5;
+}
+
+.next-steps li:last-child {
+  margin-bottom: 0;
+}
+
 .broker-checklist h3 {
   margin-bottom: 10px;
   font-size: 1rem;

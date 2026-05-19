@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ManualBrokerAdapter } from '../domain/brokerAdapters';
+import { type ContributionMode, loadHiveSettings, saveHiveSettings } from '../domain/hiveSettings';
 import { createHiveRecommendation } from '../domain/recommendation';
 import type { HiveRecommendation, Holding, MarketFact, RiskMode } from '../domain/types';
 
@@ -18,14 +19,12 @@ const formatCurrency = (amount: number) =>
 const riskModes: RiskMode[] = ['conservative', 'balanced', 'aggressive'];
 const quickAmounts = [25, 50, 100, 250];
 type HiveRunTab = 'recommendation' | 'details';
-type ContributionMode = 'paycheck' | 'extra';
 
 export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) {
-  const [amountInput, setAmountInput] = useState('100');
-  const [contributionMode, setContributionMode] = useState<ContributionMode>('paycheck');
-  const [riskMode, setRiskMode] = useState<RiskMode>('balanced');
+  const [hiveSettings, setHiveSettings] = useState(() => loadHiveSettings());
   const [activeTab, setActiveTab] = useState<HiveRunTab>('recommendation');
   const [activeTicker, setActiveTicker] = useState('All');
+  const { amountInput, contributionMode, riskMode } = hiveSettings;
   const amount = Number(amountInput);
   const contributionAmount = Number.isFinite(amount) ? Math.max(amount, 0) : 0;
 
@@ -75,8 +74,29 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
     );
 
   const updateContributionMode = (mode: ContributionMode) => {
-    setContributionMode(mode);
-    setAmountInput(mode === 'extra' ? '50' : '100');
+    setHiveSettings((settings) =>
+      saveHiveSettings({
+        ...settings,
+        contributionMode: mode,
+        amountInput: mode === 'extra' ? '50' : '100',
+      }),
+    );
+  };
+  const updateAmountInput = (nextAmountInput: string) => {
+    setHiveSettings((settings) =>
+      saveHiveSettings({
+        ...settings,
+        amountInput: nextAmountInput,
+      }),
+    );
+  };
+  const updateRiskMode = (nextRiskMode: RiskMode) => {
+    setHiveSettings((settings) =>
+      saveHiveSettings({
+        ...settings,
+        riskMode: nextRiskMode,
+      }),
+    );
   };
 
   return (
@@ -120,7 +140,7 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
             className="quick-amount-button"
             data-quick-amount={quickAmount}
             key={quickAmount}
-            onClick={() => setAmountInput(String(quickAmount))}
+            onClick={() => updateAmountInput(String(quickAmount))}
             type="button"
           >
             {formatCurrency(quickAmount)}
@@ -137,13 +157,17 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
             step="25"
             type="number"
             value={amountInput}
-            onChange={(event) => setAmountInput(event.target.value)}
+            onChange={(event) => updateAmountInput(event.target.value)}
           />
         </label>
 
         <label>
           Risk mode
-          <select value={riskMode} onChange={(event) => setRiskMode(event.target.value as RiskMode)}>
+          <select
+            data-testid="risk-mode-select"
+            value={riskMode}
+            onChange={(event) => updateRiskMode(event.target.value as RiskMode)}
+          >
             {riskModes.map((mode) => (
               <option key={mode} value={mode}>
                 {mode}
@@ -233,6 +257,15 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
                 <span className="verdict">{line.verdict}</span>
               </article>
             ))}
+          </div>
+
+          <div className="next-steps">
+            <h3>Next steps</h3>
+            <ol>
+              <li>Check the recommendation amount against the cash you actually have available.</li>
+              <li>Read the main risk and make sure you would still be calm if the position dropped.</li>
+              <li>Open Robinhood only after you agree with the plan, then place the buys manually.</li>
+            </ol>
           </div>
 
           <div className="broker-checklist">
