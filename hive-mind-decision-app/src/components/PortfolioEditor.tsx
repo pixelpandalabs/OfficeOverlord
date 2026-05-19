@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import type { AssetType, Holding } from '../domain/types';
+import { sampleHoldings } from '../domain/sampleData';
 
 interface PortfolioEditorProps {
   holdings: Holding[];
   onChange: (holdings: Holding[]) => void;
+  onReset?: () => void;
 }
 
 const assetTypes: AssetType[] = ['stock', 'etf', 'cash'];
@@ -34,7 +37,8 @@ const createDraftHolding = (existingHoldings: Holding[]): Holding => {
   };
 };
 
-export default function PortfolioEditor({ holdings, onChange }: PortfolioEditorProps) {
+export default function PortfolioEditor({ holdings, onChange, onReset }: PortfolioEditorProps) {
+  const [isExpanded, setIsExpanded] = useState(true);
   const updateHolding = (ticker: string, changes: Partial<Holding>) => {
     onChange(holdings.map((holding) => (holding.ticker === ticker ? { ...holding, ...changes } : holding)));
   };
@@ -46,6 +50,14 @@ export default function PortfolioEditor({ holdings, onChange }: PortfolioEditorP
   const addHolding = () => {
     onChange([...holdings, createDraftHolding(holdings)]);
   };
+  const resetToStarter = () => {
+    if (onReset) {
+      onReset();
+      return;
+    }
+
+    onChange(sampleHoldings.map((holding) => ({ ...holding })));
+  };
 
   return (
     <section className="panel portfolio-editor" aria-labelledby="portfolio-editor-heading">
@@ -54,12 +66,21 @@ export default function PortfolioEditor({ holdings, onChange }: PortfolioEditorP
           <p className="eyebrow">Portfolio input</p>
           <h2 id="portfolio-editor-heading">Update your holdings</h2>
         </div>
-        <button data-testid="add-holding-button" onClick={addHolding} type="button">
-          Add holding
-        </button>
+        <div className="editor-actions">
+          <button className="quiet-button" onClick={() => setIsExpanded((current) => !current)} type="button">
+            {isExpanded ? 'Hide editor' : 'Edit holdings'}
+          </button>
+          <button className="quiet-button" data-testid="reset-holdings-button" onClick={resetToStarter} type="button">
+            Reset
+          </button>
+          <button data-testid="add-holding-button" onClick={addHolding} type="button">
+            Add holding
+          </button>
+        </div>
       </div>
 
-      <div className="portfolio-editor-list">
+      {isExpanded ? (
+        <div className="portfolio-editor-list">
         {holdings.map((holding) => {
           const marketValue = holding.shares * holding.currentPrice;
 
@@ -170,7 +191,12 @@ export default function PortfolioEditor({ holdings, onChange }: PortfolioEditorP
             </article>
           );
         })}
-      </div>
+        </div>
+      ) : (
+        <p className="editor-collapsed-note">
+          Holdings are saved. Open the editor when you need to update prices, shares, or add a new position.
+        </p>
+      )}
     </section>
   );
 }

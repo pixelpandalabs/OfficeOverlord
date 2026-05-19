@@ -27,6 +27,31 @@ describe('HiveRun', () => {
     expect(container.querySelector<HTMLInputElement>('[data-testid="hive-amount-input"]')?.value).toBe('50');
 
     await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-quick-amount="250"]')?.click();
+    });
+
+    expect(container.querySelector<HTMLInputElement>('[data-testid="hive-amount-input"]')?.value).toBe('250');
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('shows a calm decision summary above the recommendation cards', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<HiveRun candidates={marketFacts} holdings={sampleHoldings} onSave={() => undefined} />);
+    });
+
+    expect(container.textContent).toContain('What should I do?');
+    expect(container.textContent).toContain('Main reason');
+    expect(container.textContent).toContain('Main risk');
+
+    await act(async () => {
       root.unmount();
     });
     container.remove();

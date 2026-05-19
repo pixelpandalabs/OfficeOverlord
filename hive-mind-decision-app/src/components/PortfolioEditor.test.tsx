@@ -52,4 +52,33 @@ describe('PortfolioEditor', () => {
     });
     container.remove();
   });
+
+  it('can reset the editor to the starter portfolio', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    let holdings: Holding[] = [{ ...sampleHoldings[0], currentPrice: 100 }];
+
+    await act(async () => {
+      root.render(
+        <PortfolioEditor
+          holdings={holdings}
+          onChange={(nextHoldings) => {
+            holdings = nextHoldings;
+          }}
+        />,
+      );
+    });
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-testid="reset-holdings-button"]')?.click();
+    });
+
+    expect(holdings).toEqual(sampleHoldings);
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
 });

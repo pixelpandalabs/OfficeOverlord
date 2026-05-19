@@ -7,14 +7,21 @@ import HoldingDetail from './components/HoldingDetail';
 import Journal from './components/Journal';
 import PortfolioEditor from './components/PortfolioEditor';
 import { appendJournalEntry, loadJournal, saveJournal } from './domain/journal';
-import { marketFacts, sampleHoldings, watchlistFacts } from './domain/sampleData';
+import { loadHoldings, resetHoldings, saveHoldings } from './domain/portfolioStorage';
+import { marketFacts, watchlistFacts } from './domain/sampleData';
 import type { HiveRecommendation } from './domain/types';
 import './styles.css';
 
 export default function App() {
-  const [holdings, setHoldings] = useState(() => sampleHoldings.map((holding) => ({ ...holding })));
+  const [holdings, setHoldings] = useState(() => loadHoldings());
   const [journalEntries, setJournalEntries] = useState(() => loadJournal());
 
+  const handleChangeHoldings = (nextHoldings: typeof holdings) => {
+    setHoldings(saveHoldings(nextHoldings));
+  };
+  const handleResetHoldings = () => {
+    setHoldings(resetHoldings());
+  };
   const handleSaveDecision = (recommendation: HiveRecommendation) => {
     setJournalEntries(appendJournalEntry(recommendation));
   };
@@ -56,7 +63,7 @@ export default function App() {
 
         <aside className="secondary-column" aria-label="Holdings and education">
           <Journal entries={journalEntries} onUpdateAction={handleUpdateJournalAction} />
-          <PortfolioEditor holdings={holdings} onChange={setHoldings} />
+          <PortfolioEditor holdings={holdings} onChange={handleChangeHoldings} onReset={handleResetHoldings} />
 
           <section className="panel holdings-panel" aria-labelledby="holdings-heading">
             <div className="section-heading">

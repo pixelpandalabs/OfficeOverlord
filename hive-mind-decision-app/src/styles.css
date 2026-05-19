@@ -313,6 +313,27 @@ h3 {
   line-height: 1.5;
 }
 
+.quick-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.quick-amount-button {
+  min-height: 34px;
+  border-color: #36514b;
+  background: #0e1715;
+  color: #aec2bb;
+  padding: 7px 11px;
+}
+
+.quick-amount-button[aria-pressed="true"] {
+  border-color: #49b58f;
+  background: #173b31;
+  color: #bff5dd;
+}
+
 .hive-controls label {
   display: grid;
   gap: 8px;
@@ -359,6 +380,56 @@ select:focus {
   height: 100%;
   border-radius: inherit;
   background: #55c99a;
+}
+
+.decision-brief {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #2e5a4f;
+  border-radius: 8px;
+  background: #10251f;
+}
+
+.decision-brief h3 {
+  margin-bottom: 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.decision-brief-grid {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1fr;
+  gap: 12px;
+}
+
+.decision-brief-grid article {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #263b37;
+  border-radius: 8px;
+  background: #0f1816;
+}
+
+.decision-brief-grid span {
+  color: #9fb4ad;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.decision-brief-grid strong {
+  color: #66e0a7;
+  font-size: 1.15rem;
+}
+
+.decision-brief-grid p {
+  margin-bottom: 0;
+  color: #c3d1cc;
+  line-height: 1.5;
 }
 
 .recommendation-grid {
@@ -641,6 +712,13 @@ select:focus {
   justify-content: space-between;
 }
 
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 .portfolio-editor-list {
   display: grid;
   gap: 12px;
@@ -686,6 +764,12 @@ select:focus {
 
 .portfolio-editor-row .quiet-button {
   align-self: end;
+}
+
+.editor-collapsed-note {
+  margin-bottom: 0;
+  color: #aec2bb;
+  line-height: 1.5;
 }
 
 .holding-card {
@@ -772,12 +856,17 @@ details p {
   .hive-controls,
   .recommendation-grid,
   .portfolio-editor-row,
+  .decision-brief-grid,
   .details-metrics {
     grid-template-columns: 1fr;
   }
 
   .editor-heading {
     display: grid;
+  }
+
+  .editor-actions {
+    justify-content: flex-start;
   }
 
   .agent-list-heading {

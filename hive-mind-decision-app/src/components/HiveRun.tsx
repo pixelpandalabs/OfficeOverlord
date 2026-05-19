@@ -16,6 +16,7 @@ const formatCurrency = (amount: number) =>
   }).format(amount);
 
 const riskModes: RiskMode[] = ['conservative', 'balanced', 'aggressive'];
+const quickAmounts = [25, 50, 100, 250];
 type HiveRunTab = 'recommendation' | 'details';
 type ContributionMode = 'paycheck' | 'extra';
 
@@ -51,6 +52,11 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
         .sort((left, right) => right.score - left.score || right.confidence - left.confidence),
     [activeTicker, recommendation.agentOpinions],
   );
+  const primaryLine = recommendation.lines[0];
+  const mainRisk = primaryLine?.risks[0] ?? recommendation.bearCase;
+  const actionText = primaryLine
+    ? `${primaryLine.verdict === 'watch' ? 'Review' : 'Consider'} ${formatCurrency(primaryLine.dollarAmount)} toward ${primaryLine.ticker}`
+    : 'Hold cash until the hive has a clear choice';
   const handleSave = () =>
     onSave(
       {
@@ -107,6 +113,21 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
         <p className="mode-note">Recurring paycheck plan. This keeps the default contribution focused on habit building.</p>
       )}
 
+      <div className="quick-amounts" aria-label="Quick contribution amounts">
+        {quickAmounts.map((quickAmount) => (
+          <button
+            aria-pressed={contributionAmount === quickAmount}
+            className="quick-amount-button"
+            data-quick-amount={quickAmount}
+            key={quickAmount}
+            onClick={() => setAmountInput(String(quickAmount))}
+            type="button"
+          >
+            {formatCurrency(quickAmount)}
+          </button>
+        ))}
+      </div>
+
       <div className="hive-controls">
         <label>
           {contributionMode === 'extra' ? 'Extra amount' : 'Paycheck amount'}
@@ -143,6 +164,27 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
           role="meter"
         >
           <span style={{ width: `${recommendation.confidence}%` }} />
+        </div>
+      </div>
+
+      <div className="decision-brief" aria-label="Plain English decision summary">
+        <div>
+          <p className="eyebrow">What should I do?</p>
+          <h3>{actionText}</h3>
+        </div>
+        <div className="decision-brief-grid">
+          <article>
+            <span>Confidence</span>
+            <strong>{recommendation.confidence}/100</strong>
+          </article>
+          <article>
+            <span>Main reason</span>
+            <p>{primaryLine?.thesis ?? recommendation.masterSummary}</p>
+          </article>
+          <article>
+            <span>Main risk</span>
+            <p>{mainRisk}</p>
+          </article>
         </div>
       </div>
 
