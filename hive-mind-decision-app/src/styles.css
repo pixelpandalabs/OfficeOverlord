@@ -16,6 +16,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background:
+    linear-gradient(180deg, #f5f7f6 0%, #e9efed 100%);
 }
 
 button,
@@ -31,9 +33,6 @@ textarea {
 }
 
 .topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   width: min(100%, 1120px);
   margin: 0 auto;
   padding: 28px;
@@ -41,6 +40,14 @@ textarea {
   border-radius: 8px;
   background: #fbfcfa;
   box-shadow: 0 18px 40px rgb(23 32 38 / 8%);
+}
+
+.topbar-copy {
+  max-width: 620px;
+  margin: 14px 0 0;
+  color: #51615c;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .eyebrow {
@@ -56,9 +63,298 @@ h1 {
   max-width: 760px;
   margin: 0;
   color: #172026;
-  font-size: clamp(2rem, 5vw, 4rem);
-  line-height: 1;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.05;
   letter-spacing: 0;
+}
+
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h2 {
+  margin-bottom: 0;
+  color: #172026;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+h3 {
+  color: #172026;
+  letter-spacing: 0;
+}
+
+.app-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
+  gap: 20px;
+  width: min(100%, 1120px);
+  margin: 20px auto 0;
+}
+
+.primary-column,
+.secondary-column {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.panel,
+.holding-card,
+.metric-card,
+.recommendation-card {
+  border: 1px solid #ccd8d3;
+  border-radius: 8px;
+  background: #fbfcfa;
+}
+
+.panel {
+  padding: 24px;
+  box-shadow: 0 14px 30px rgb(23 32 38 / 7%);
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.dashboard-total {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #dce5e1;
+}
+
+.dashboard-total span,
+.metric-card span,
+.hive-controls label,
+.holding-card-header span {
+  color: #51615c;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.dashboard-total strong {
+  color: #172026;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.metric-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  background: #f7f9f8;
+}
+
+.metric-card strong {
+  overflow-wrap: anywhere;
+  color: #172026;
+  font-size: 1.2rem;
+}
+
+.positive {
+  color: #16744a !important;
+}
+
+.negative {
+  color: #a63f3f !important;
+}
+
+.calm-summary,
+.recommendation-summary,
+.holding-card p,
+.education-panel p {
+  color: #51615c;
+  line-height: 1.6;
+}
+
+.calm-summary {
+  margin-bottom: 0;
+  padding: 16px;
+  border-left: 4px solid #4f8b7b;
+  border-radius: 6px;
+  background: #eef6f2;
+}
+
+.hive-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.hive-controls label {
+  display: grid;
+  gap: 8px;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #b9c7c2;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #172026;
+  padding: 10px 12px;
+}
+
+.recommendation-summary {
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #f1f4f8;
+}
+
+.recommendation-summary p {
+  margin-bottom: 12px;
+}
+
+.confidence-meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #d7dee7;
+}
+
+.confidence-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #4b6f8f;
+}
+
+.recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.recommendation-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: #ffffff;
+}
+
+.recommendation-card h3,
+.holding-card h3 {
+  margin: 4px 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.recommendation-card p,
+.recommendation-card ul {
+  margin-bottom: 0;
+  color: #51615c;
+  line-height: 1.5;
+}
+
+.recommendation-card ul,
+.broker-checklist ol {
+  padding-left: 20px;
+}
+
+.recommendation-card strong {
+  font-size: 1.35rem;
+}
+
+.pill,
+.verdict {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #2f544a;
+  background: #e4f0ec;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.verdict {
+  color: #5f4a1d;
+  background: #f4ecd8;
+}
+
+.broker-checklist {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #dce5e1;
+}
+
+.broker-checklist h3 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.broker-checklist li {
+  margin-bottom: 8px;
+  color: #37443f;
+  line-height: 1.5;
+}
+
+.holding-list {
+  display: grid;
+  gap: 12px;
+}
+
+.holding-card {
+  padding: 16px;
+}
+
+.holding-card-header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.holding-card-header strong {
+  flex: 0 0 auto;
+  color: #172026;
+}
+
+.holding-card p {
+  margin-bottom: 0;
+}
+
+.lesson-list {
+  display: grid;
+  gap: 10px;
+}
+
+details {
+  border: 1px solid #d6e0dc;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  color: #172026;
+  font-weight: 800;
+}
+
+details p {
+  margin: 0;
+  padding: 0 16px 16px;
 }
 
 @media (max-width: 640px) {
@@ -68,5 +364,26 @@ h1 {
 
   .topbar {
     padding: 20px;
+  }
+
+  .app-layout,
+  .metric-grid,
+  .hive-controls,
+  .recommendation-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .holding-card-header {
+    display: grid;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 960px) {
+  .app-layout {
+    grid-template-columns: 1fr;
   }
 }
