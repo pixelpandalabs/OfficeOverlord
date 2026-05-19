@@ -10,7 +10,7 @@ const formatDollars = (amount: number) => `$${amount.toFixed(2)}`;
 
 export const createManualBrokerChecklist = (recommendation: HiveRecommendation): string[] => {
   const tradableLines = recommendation.lines.filter(
-    (line) => line.verdict !== 'avoid' && line.dollarAmount > 0,
+    (line) => (line.verdict === 'buy' || line.verdict === 'buy-small') && line.dollarAmount > 0,
   );
 
   return [

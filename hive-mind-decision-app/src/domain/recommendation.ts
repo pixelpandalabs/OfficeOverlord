@@ -7,6 +7,7 @@ interface HiveRecommendationInput {
   riskMode: RiskMode;
   holdings: Holding[];
   candidates: MarketFact[];
+  createdAt?: string;
 }
 
 const displayNameFor = (candidate: MarketFact, holdings: Holding[]) =>
@@ -31,10 +32,11 @@ const buildLine = (
 export const createHiveRecommendation = (input: HiveRecommendationInput): HiveRecommendation => {
   const agentOpinions = runSpecialistAgents(input.candidates);
   const selected = selectBestBySleeve(input.candidates);
+  const createdAt = input.createdAt ?? new Date().toISOString();
 
   if (!selected.core || !selected.aggressive) {
     return {
-      createdAt: new Date().toISOString(),
+      createdAt,
       contributionAmount: input.contributionAmount,
       riskMode: input.riskMode,
       lines: [],
@@ -50,7 +52,7 @@ export const createHiveRecommendation = (input: HiveRecommendationInput): HiveRe
   const aggressiveVerdict = input.riskMode === 'conservative' ? 'buy-small' : 'buy';
 
   return {
-    createdAt: new Date().toISOString(),
+    createdAt,
     contributionAmount: input.contributionAmount,
     riskMode: input.riskMode,
     lines: [
