@@ -21,11 +21,21 @@ describe('getAllocationSplit', () => {
     const split = getAllocationSplit(0.05, 'conservative');
 
     expect(centsTotal(split)).toBe(0.05);
+    expect(split.core).toBeGreaterThanOrEqual(0);
+    expect(split.aggressive).toBeGreaterThanOrEqual(0);
+    expect(split.cash).toBeGreaterThanOrEqual(0);
   });
 
   it('preserves the contribution total when rounding tiny balanced amounts', () => {
     const split = getAllocationSplit(0.02, 'balanced');
 
     expect(centsTotal(split)).toBe(0.02);
+    expect(split.core).toBeGreaterThanOrEqual(0);
+    expect(split.aggressive).toBeGreaterThanOrEqual(0);
+    expect(split.cash).toBeGreaterThanOrEqual(0);
+  });
+
+  it('never returns a negative cash amount', () => {
+    expect(getAllocationSplit(0.05, 'conservative').cash).toBeGreaterThanOrEqual(0);
   });
 });
