@@ -29,7 +29,29 @@ const buildLine = (
   risks: candidate.riskNotes,
 });
 
+const averageAgentScore = (ticker: string, agentOpinions: ReturnType<typeof runSpecialistAgents>) => {
+  const opinions = agentOpinions.filter((opinion) => opinion.ticker === ticker);
+  return opinions.reduce((total, opinion) => total + opinion.score, 0) / opinions.length;
+};
+
+const shouldWatchAggressiveCandidate = (candidate: MarketFact, agentOpinions: ReturnType<typeof runSpecialistAgents>) => {
+  const riskOpinion = agentOpinions.find(
+    (opinion) => opinion.ticker === candidate.ticker && opinion.agentName === 'Risk Officer',
+  );
+  const bearOpinion = agentOpinions.find(
+    (opinion) => opinion.ticker === candidate.ticker && opinion.agentName === 'Bear Case Agent',
+  );
+
+  return (
+    candidate.volatilityScore >= 85 ||
+    averageAgentScore(candidate.ticker, agentOpinions) < 55 ||
+    (riskOpinion?.score ?? 100) < 10 ||
+    (bearOpinion?.score ?? 100) < 20
+  );
+};
+
 export const createHiveRecommendation = (input: HiveRecommendationInput): HiveRecommendation => {
+  const contributionAmount = Number.isFinite(input.contributionAmount) ? Math.max(input.contributionAmount, 0) : 0;
   const agentOpinions = runSpecialistAgents(input.candidates);
   const selected = selectBestBySleeve(input.candidates);
   const createdAt = input.createdAt ?? new Date().toISOString();
@@ -37,7 +59,7 @@ export const createHiveRecommendation = (input: HiveRecommendationInput): HiveRe
   if (!selected.core || !selected.aggressive) {
     return {
       createdAt,
-      contributionAmount: input.contributionAmount,
+      contributionAmount,
       riskMode: input.riskMode,
       lines: [],
       agentOpinions,
@@ -48,21 +70,56 @@ export const createHiveRecommendation = (input: HiveRecommendationInput): HiveRe
     };
   }
 
-  const split = getAllocationSplit(input.contributionAmount, input.riskMode);
-  const aggressiveVerdict = input.riskMode === 'conservative' ? 'buy-small' : 'buy';
+  const split = getAllocationSplit(contributionAmount, input.riskMode);
+  const watchAggressive = shouldWatchAggressiveCandidate(selected.aggressive, agentOpinions);
+  const aggressiveVerdict = watchAggressive ? 'watch' : input.riskMode === 'conservative' ? 'buy-small' : 'buy';
+  const aggressiveAmount = watchAggressive ? 0 : split.aggressive;
+  const cashAmount = watchAggressive ? split.aggressive : split.cash;
+  const aggressiveLine = buildLine(
+    selected.aggressive,
+    input.holdings,
+    aggressiveAmount,
+    'aggressive',
+    aggressiveVerdict,
+  );
+  const lines = [
+    buildLine(selected.core, input.holdings, split.core, 'core', 'buy'),
+    watchAggressive
+      ? {
+          ...aggressiveLine,
+          thesis: `${selected.aggressive.summary} Risk Officer and Bear Case checks moved this to watch instead of buy.`,
+        }
+      : aggressiveLine,
+    ...(cashAmount > 0
+      ? [
+          {
+            ticker: 'CASH',
+            name: 'Cash reserve',
+            dollarAmount: cashAmount,
+            verdict: 'watch' as const,
+            sleeve: 'cash' as const,
+            thesis: 'Held back because the aggressive sleeve did not clear the risk controls.',
+            risks: ['Cash can lag a rising market, but it avoids forcing a low-confidence trade.'],
+          },
+        ]
+      : []),
+  ];
 
   return {
     createdAt,
-    contributionAmount: input.contributionAmount,
+    contributionAmount,
     riskMode: input.riskMode,
-    lines: [
-      buildLine(selected.core, input.holdings, split.core, 'core', 'buy'),
-      buildLine(selected.aggressive, input.holdings, split.aggressive, 'aggressive', aggressiveVerdict),
-    ],
+    lines,
     agentOpinions,
-    masterSummary: `The hive recommends a hybrid contribution: anchor with ${selected.core.ticker} and add a measured aggressive sleeve through ${selected.aggressive.ticker}.`,
-    bearCase: 'Even a balanced hybrid order can lose money if broad markets sell off or the aggressive sleeve reprices quickly.',
-    calmNote: 'Keep the order small, stick to the planned dollars, and skip the trade if the quote or thesis has changed.',
-    confidence: 74,
+    masterSummary: watchAggressive
+      ? `The hive recommends a hybrid contribution with the aggressive sleeve on watch: anchor with ${selected.core.ticker} and hold the higher-risk dollars in cash.`
+      : `The hive recommends a hybrid contribution: anchor with ${selected.core.ticker} and add a measured aggressive sleeve through ${selected.aggressive.ticker}.`,
+    bearCase: watchAggressive
+      ? 'The aggressive idea failed the current risk controls. Buying anyway would ignore the Risk Officer and Bear Case checks.'
+      : 'Even a balanced hybrid order can lose money if broad markets sell off or the aggressive sleeve reprices quickly.',
+    calmNote: watchAggressive
+      ? 'Skipping a risky buy is still a decision. Re-run the hive when the thesis or volatility improves.'
+      : 'Keep the order small, stick to the planned dollars, and skip the trade if the quote or thesis has changed.',
+    confidence: watchAggressive ? 62 : 74,
   };
 };

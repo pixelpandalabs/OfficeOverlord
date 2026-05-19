@@ -54,4 +54,6 @@ export interface HiveRecommendation {
   bearCase: string;
   calmNote: string;
   confidence: number;
+  userAction?: 'planned' | 'bought' | 'skipped';
+  userActionNote?: string;
 }

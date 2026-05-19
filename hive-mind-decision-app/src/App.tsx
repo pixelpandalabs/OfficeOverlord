@@ -4,8 +4,8 @@ import EducationPanel from './components/EducationPanel';
 import HiveRun from './components/HiveRun';
 import HoldingDetail from './components/HoldingDetail';
 import Journal from './components/Journal';
-import { appendJournalEntry, loadJournal } from './domain/journal';
-import { marketFacts, sampleHoldings } from './domain/sampleData';
+import { appendJournalEntry, loadJournal, saveJournal } from './domain/journal';
+import { marketFacts, sampleHoldings, watchlistFacts } from './domain/sampleData';
 import type { HiveRecommendation } from './domain/types';
 import './styles.css';
 
@@ -14,6 +14,24 @@ export default function App() {
 
   const handleSaveDecision = (recommendation: HiveRecommendation) => {
     setJournalEntries(appendJournalEntry(recommendation));
+  };
+  const handleUpdateJournalAction = (index: number, action: 'bought' | 'skipped') => {
+    setJournalEntries((entries) =>
+      saveJournal(
+        entries.map((entry, entryIndex) =>
+          entryIndex === index
+            ? {
+                ...entry,
+                userAction: action,
+                userActionNote:
+                  action === 'bought'
+                    ? 'User marked this recommendation as bought manually.'
+                    : 'User skipped this recommendation after review.',
+              }
+            : entry,
+        ),
+      ),
+    );
   };
 
   return (
@@ -33,7 +51,7 @@ export default function App() {
         </div>
 
         <aside className="secondary-column" aria-label="Holdings and education">
-          <Journal entries={journalEntries} />
+          <Journal entries={journalEntries} onUpdateAction={handleUpdateJournalAction} />
 
           <section className="panel holdings-panel" aria-labelledby="holdings-heading">
             <div className="section-heading">
@@ -43,6 +61,27 @@ export default function App() {
             <div className="holding-list">
               {sampleHoldings.map((holding) => (
                 <HoldingDetail holding={holding} key={holding.ticker} />
+              ))}
+            </div>
+          </section>
+
+          <section className="panel holdings-panel" aria-labelledby="watchlist-heading">
+            <div className="section-heading">
+              <p className="eyebrow">Watchlist</p>
+              <h2 id="watchlist-heading">Tracked ideas</h2>
+            </div>
+            <div className="holding-list">
+              {watchlistFacts.map((candidate) => (
+                <article className="holding-card" key={candidate.ticker}>
+                  <div className="holding-card-header">
+                    <div>
+                      <span>{candidate.ticker}</span>
+                      <h3>{candidate.expenseRatio === undefined ? 'Aggressive candidate' : 'Core ETF candidate'}</h3>
+                    </div>
+                  </div>
+                  <p>{candidate.summary}</p>
+                  <p>{candidate.riskNotes.join(' ')}</p>
+                </article>
               ))}
             </div>
           </section>

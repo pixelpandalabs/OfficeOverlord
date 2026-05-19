@@ -37,12 +37,16 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
   const checklist = useMemo(() => new ManualBrokerAdapter().createOrderPreview(recommendation), [recommendation]);
   const handleSave = () =>
     onSave(
-      createHiveRecommendation({
+      {
+        ...createHiveRecommendation({
         contributionAmount,
         riskMode,
         holdings,
         candidates,
-      }),
+        }),
+        userAction: 'planned',
+        userActionNote: 'Saved from the manual Robinhood checklist for later review.',
+      },
     );
 
   return (

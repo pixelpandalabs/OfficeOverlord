@@ -16,7 +16,8 @@ const toDollars = (cents: number) => cents / 100;
 
 export const getAllocationSplit = (amount: number, riskMode: RiskMode) => {
   const weights = allocationWeightsByRiskMode[riskMode];
-  const totalCents = Math.round(amount * 100);
+  const safeAmount = Number.isFinite(amount) ? Math.max(amount, 0) : 0;
+  const totalCents = Math.round(safeAmount * 100);
   const exactSplits = [
     { sleeve: 'core' as const, exact: totalCents * weights.core },
     { sleeve: 'aggressive' as const, exact: totalCents * weights.aggressive },

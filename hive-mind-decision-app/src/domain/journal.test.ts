@@ -55,6 +55,21 @@ describe('journal persistence', () => {
     ]);
   });
 
+  it('persists user action fields when present', () => {
+    const entry: HiveRecommendation = {
+      ...makeEntry(1),
+      userAction: 'bought',
+      userActionNote: 'User marked this recommendation as bought manually.',
+    };
+
+    saveJournal([entry]);
+
+    expect(loadJournal()[0]).toMatchObject({
+      userAction: 'bought',
+      userActionNote: 'User marked this recommendation as bought manually.',
+    });
+  });
+
   it('returns the existing journal if saving throws', () => {
     const existing = makeEntry(1);
     saveJournal([existing]);

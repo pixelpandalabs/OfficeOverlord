@@ -38,4 +38,8 @@ describe('getAllocationSplit', () => {
   it('never returns a negative cash amount', () => {
     expect(getAllocationSplit(0.05, 'conservative').cash).toBeGreaterThanOrEqual(0);
   });
+
+  it('clamps negative contribution amounts to zero', () => {
+    expect(getAllocationSplit(-100, 'aggressive')).toEqual({ core: 0, aggressive: 0, cash: 0 });
+  });
 });

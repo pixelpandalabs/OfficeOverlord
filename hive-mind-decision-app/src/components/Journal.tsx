@@ -2,6 +2,7 @@ import type { HiveRecommendation } from '../domain/types';
 
 interface JournalProps {
   entries: HiveRecommendation[];
+  onUpdateAction: (index: number, action: 'bought' | 'skipped') => void;
 }
 
 const formatCurrency = (amount: number) =>
@@ -10,7 +11,7 @@ const formatCurrency = (amount: number) =>
     currency: 'USD',
   }).format(amount);
 
-export default function Journal({ entries }: JournalProps) {
+export default function Journal({ entries, onUpdateAction }: JournalProps) {
   return (
     <section className="panel" aria-labelledby="journal-heading">
       <div className="section-heading">
@@ -29,6 +30,18 @@ export default function Journal({ entries }: JournalProps) {
                 <h3>{formatCurrency(entry.contributionAmount)}</h3>
               </div>
               <p>{entry.masterSummary}</p>
+              <p>
+                Action: <strong>{entry.userAction ?? 'planned'}</strong>
+              </p>
+              {entry.userActionNote ? <p>{entry.userActionNote}</p> : null}
+              <div className="journal-actions" aria-label={`Update action for ${formatCurrency(entry.contributionAmount)} decision`}>
+                <button type="button" onClick={() => onUpdateAction(index, 'bought')}>
+                  Mark bought
+                </button>
+                <button type="button" onClick={() => onUpdateAction(index, 'skipped')}>
+                  Mark skipped
+                </button>
+              </div>
             </article>
           ))}
         </div>

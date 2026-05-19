@@ -57,3 +57,5 @@ export const marketFacts: MarketFact[] = [
     riskNotes: ['Highly volatile and sentiment-sensitive.'],
   },
 ];
+
+export const watchlistFacts: MarketFact[] = marketFacts.filter((candidate) => candidate.ticker !== 'VOO');
