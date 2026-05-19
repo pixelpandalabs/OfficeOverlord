@@ -16,10 +16,13 @@ const roundToCents = (value: number) => Math.round(value * 100) / 100;
 
 export const getAllocationSplit = (amount: number, riskMode: RiskMode) => {
   const weights = allocationWeightsByRiskMode[riskMode];
+  const roundedAmount = roundToCents(amount);
+  const core = roundToCents(roundedAmount * weights.core);
+  const aggressive = roundToCents(roundedAmount * weights.aggressive);
 
   return {
-    core: roundToCents(amount * weights.core),
-    aggressive: roundToCents(amount * weights.aggressive),
-    cash: roundToCents(amount * weights.cash),
+    core,
+    aggressive,
+    cash: roundToCents(roundedAmount - core - aggressive),
   };
 };

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getAllocationSplit } from './allocation';
 
+const centsTotal = (split: ReturnType<typeof getAllocationSplit>) =>
+  Math.round((split.core + split.aggressive + split.cash) * 100) / 100;
+
 describe('getAllocationSplit', () => {
   it('splits balanced contributions into 75 percent core and 25 percent aggressive', () => {
     expect(getAllocationSplit(100, 'balanced')).toEqual({ core: 75, aggressive: 25, cash: 0 });
@@ -12,5 +15,17 @@ describe('getAllocationSplit', () => {
 
   it('rounds cents safely for odd contribution amounts', () => {
     expect(getAllocationSplit(125, 'conservative')).toEqual({ core: 112.5, aggressive: 12.5, cash: 0 });
+  });
+
+  it('preserves the contribution total when rounding tiny conservative amounts', () => {
+    const split = getAllocationSplit(0.05, 'conservative');
+
+    expect(centsTotal(split)).toBe(0.05);
+  });
+
+  it('preserves the contribution total when rounding tiny balanced amounts', () => {
+    const split = getAllocationSplit(0.02, 'balanced');
+
+    expect(centsTotal(split)).toBe(0.02);
   });
 });
