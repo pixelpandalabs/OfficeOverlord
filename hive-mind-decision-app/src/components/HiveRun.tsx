@@ -17,18 +17,20 @@ const formatCurrency = (amount: number) =>
 const riskModes: RiskMode[] = ['conservative', 'balanced', 'aggressive'];
 
 export default function HiveRun({ holdings, candidates }: HiveRunProps) {
-  const [amount, setAmount] = useState(100);
+  const [amountInput, setAmountInput] = useState('100');
   const [riskMode, setRiskMode] = useState<RiskMode>('balanced');
+  const amount = Number(amountInput);
+  const contributionAmount = Number.isFinite(amount) ? Math.max(amount, 0) : 0;
 
   const recommendation = useMemo(
     () =>
       createHiveRecommendation({
-        contributionAmount: Number.isFinite(amount) ? Math.max(amount, 0) : 0,
+        contributionAmount,
         riskMode,
         holdings,
         candidates,
       }),
-    [amount, candidates, holdings, riskMode],
+    [candidates, contributionAmount, holdings, riskMode],
   );
 
   const checklist = useMemo(() => new ManualBrokerAdapter().createOrderPreview(recommendation), [recommendation]);
@@ -47,8 +49,8 @@ export default function HiveRun({ holdings, candidates }: HiveRunProps) {
             min="0"
             step="25"
             type="number"
-            value={amount}
-            onChange={(event) => setAmount(event.target.valueAsNumber)}
+            value={amountInput}
+            onChange={(event) => setAmountInput(event.target.value)}
           />
         </label>
 
@@ -66,7 +68,14 @@ export default function HiveRun({ holdings, candidates }: HiveRunProps) {
 
       <div className="recommendation-summary">
         <p>{recommendation.masterSummary}</p>
-        <div className="confidence-meter" aria-label={`Hive confidence ${recommendation.confidence} percent`}>
+        <div
+          className="confidence-meter"
+          aria-label="Hive confidence"
+          aria-valuemax={100}
+          aria-valuemin={0}
+          aria-valuenow={recommendation.confidence}
+          role="meter"
+        >
           <span style={{ width: `${recommendation.confidence}%` }} />
         </div>
       </div>
