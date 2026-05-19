@@ -52,9 +52,11 @@ export const summarizePortfolio = (holdings: Holding[]): PortfolioSummary => {
     holdings.reduce((sum, holding, index) => sum + (holding.sleeve === 'aggressive' ? details[index].value : 0), 0),
   );
   const calmSummary =
-    totalGainLoss >= 0
-      ? 'You are ahead right now, so keep following the plan and avoid making the portfolio more complicated than it needs to be.'
-      : 'A paper loss is a prompt to stay calm, check the thesis, and confirm whether the original reason for owning each position still holds.';
+    holdings.length === 0
+      ? 'No holdings are entered yet. Add your portfolio when you are ready so the app can compare it to the plan.'
+      : totalGainLoss >= 0
+        ? 'You are ahead right now, so keep following the plan and avoid making the portfolio more complicated than it needs to be.'
+        : 'A paper loss is a prompt to stay calm, check the thesis, and confirm whether the original reason for owning each position still holds.';
 
   return {
     totalValue,
