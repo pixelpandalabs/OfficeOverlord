@@ -35,6 +35,15 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
   );
 
   const checklist = useMemo(() => new ManualBrokerAdapter().createOrderPreview(recommendation), [recommendation]);
+  const handleSave = () =>
+    onSave(
+      createHiveRecommendation({
+        contributionAmount,
+        riskMode,
+        holdings,
+        candidates,
+      }),
+    );
 
   return (
     <section className="panel hive-panel" aria-labelledby="hive-heading">
@@ -110,7 +119,7 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
         </ol>
       </div>
 
-      <button type="button" onClick={() => onSave(recommendation)}>
+      <button type="button" onClick={handleSave}>
         Save decision
       </button>
     </section>
