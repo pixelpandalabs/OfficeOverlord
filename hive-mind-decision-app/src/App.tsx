@@ -1,11 +1,21 @@
+import { useState } from 'react';
 import Dashboard from './components/Dashboard';
 import EducationPanel from './components/EducationPanel';
 import HiveRun from './components/HiveRun';
 import HoldingDetail from './components/HoldingDetail';
+import Journal from './components/Journal';
+import { appendJournalEntry, loadJournal } from './domain/journal';
 import { marketFacts, sampleHoldings } from './domain/sampleData';
+import type { HiveRecommendation } from './domain/types';
 import './styles.css';
 
 export default function App() {
+  const [journalEntries, setJournalEntries] = useState(() => loadJournal());
+
+  const handleSaveDecision = (recommendation: HiveRecommendation) => {
+    setJournalEntries(appendJournalEntry(recommendation));
+  };
+
   return (
     <main className="app-shell">
       <section className="topbar">
@@ -19,10 +29,12 @@ export default function App() {
       <div className="app-layout">
         <div className="primary-column">
           <Dashboard holdings={sampleHoldings} />
-          <HiveRun holdings={sampleHoldings} candidates={marketFacts} />
+          <HiveRun holdings={sampleHoldings} candidates={marketFacts} onSave={handleSaveDecision} />
         </div>
 
         <aside className="secondary-column" aria-label="Holdings and education">
+          <Journal entries={journalEntries} />
+
           <section className="panel holdings-panel" aria-labelledby="holdings-heading">
             <div className="section-heading">
               <p className="eyebrow">Holdings</p>

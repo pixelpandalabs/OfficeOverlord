@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ManualBrokerAdapter } from '../domain/brokerAdapters';
 import { createHiveRecommendation } from '../domain/recommendation';
-import type { Holding, MarketFact, RiskMode } from '../domain/types';
+import type { HiveRecommendation, Holding, MarketFact, RiskMode } from '../domain/types';
 
 interface HiveRunProps {
   holdings: Holding[];
   candidates: MarketFact[];
+  onSave: (recommendation: HiveRecommendation) => void;
 }
 
 const formatCurrency = (amount: number) =>
@@ -16,7 +17,7 @@ const formatCurrency = (amount: number) =>
 
 const riskModes: RiskMode[] = ['conservative', 'balanced', 'aggressive'];
 
-export default function HiveRun({ holdings, candidates }: HiveRunProps) {
+export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) {
   const [amountInput, setAmountInput] = useState('100');
   const [riskMode, setRiskMode] = useState<RiskMode>('balanced');
   const amount = Number(amountInput);
@@ -108,6 +109,10 @@ export default function HiveRun({ holdings, candidates }: HiveRunProps) {
           ))}
         </ol>
       </div>
+
+      <button type="button" onClick={() => onSave(recommendation)}>
+        Save decision
+      </button>
     </section>
   );
 }
