@@ -6,18 +6,19 @@ import type { Holding } from './types';
 describe('portfolioSummary', () => {
   it('calculates value and gain loss', () => {
     const summary = summarizePortfolio(sampleHoldings);
-    expect(summary.totalValue).toBe(51);
+    expect(sampleHoldings.map((holding) => holding.ticker)).toEqual(['GOOGL', 'VTI', 'QQQM']);
+    expect(summary.totalValue).toBe(50);
     expect(summary.totalCost).toBe(50);
-    expect(summary.totalGainLoss).toBe(1);
-    expect(summary.coreValue).toBe(51);
-    expect(summary.aggressiveValue).toBe(0);
+    expect(summary.totalGainLoss).toBe(0);
+    expect(summary.coreValue).toBe(40);
+    expect(summary.aggressiveValue).toBe(10);
     expect(summary.calmSummary).toContain('plan');
   });
 
   it('explains a holding in beginner-friendly language', () => {
     const detail = summarizeHolding(sampleHoldings[0]);
     expect(detail.explanation).toContain('cost basis');
-    expect(detail.gainLossPercent).toBe(2);
+    expect(detail.gainLossPercent).toBe(0);
   });
 
   it('summarizes an empty portfolio without implying a gain', () => {

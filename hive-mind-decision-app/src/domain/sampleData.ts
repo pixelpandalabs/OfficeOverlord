@@ -2,13 +2,33 @@ import type { Holding, MarketFact } from './types';
 
 export const sampleHoldings: Holding[] = [
   {
-    ticker: 'VOO',
-    name: 'Vanguard S&P 500 ETF',
+    ticker: 'GOOGL',
+    name: 'Alphabet Inc.',
+    type: 'stock',
+    shares: 1,
+    averageCost: 10,
+    currentPrice: 10,
+    sector: 'Communication Services',
+    sleeve: 'aggressive',
+  },
+  {
+    ticker: 'VTI',
+    name: 'Vanguard Total Stock Market ETF',
     type: 'etf',
-    shares: 0.1,
-    averageCost: 500,
-    currentPrice: 510,
+    shares: 1,
+    averageCost: 30,
+    currentPrice: 30,
     sector: 'Broad Market',
+    sleeve: 'core',
+  },
+  {
+    ticker: 'QQQM',
+    name: 'Invesco NASDAQ 100 ETF',
+    type: 'etf',
+    shares: 1,
+    averageCost: 10,
+    currentPrice: 10,
+    sector: 'Large-Cap Growth',
     sleeve: 'core',
   },
 ];
