@@ -23,9 +23,11 @@ describe('HiveRun', () => {
       container.querySelector<HTMLButtonElement>('[data-tab="details"]')?.click();
     });
 
-    expect(container.textContent).toContain('What went into this decision');
+    expect(container.textContent).toContain('Hive Decision Breakdown');
+    expect(container.textContent).toContain('All');
     expect(container.textContent).toContain('Portfolio Guard');
     expect(container.textContent).toContain('Bear Case Agent');
+    expect(container.querySelector('[data-testid="agent-breakdown-list"]')?.textContent).toContain('Score');
 
     await act(async () => {
       root.unmount();

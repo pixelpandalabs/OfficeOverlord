@@ -22,6 +22,7 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
   const [amountInput, setAmountInput] = useState('100');
   const [riskMode, setRiskMode] = useState<RiskMode>('balanced');
   const [activeTab, setActiveTab] = useState<HiveRunTab>('recommendation');
+  const [activeTicker, setActiveTicker] = useState('All');
   const amount = Number(amountInput);
   const contributionAmount = Number.isFinite(amount) ? Math.max(amount, 0) : 0;
 
@@ -37,6 +38,17 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
   );
 
   const checklist = useMemo(() => new ManualBrokerAdapter().createOrderPreview(recommendation), [recommendation]);
+  const detailTickers = useMemo(
+    () => ['All', ...Array.from(new Set(recommendation.agentOpinions.map((opinion) => opinion.ticker)))],
+    [recommendation.agentOpinions],
+  );
+  const sortedOpinions = useMemo(
+    () =>
+      recommendation.agentOpinions
+        .filter((opinion) => activeTicker === 'All' || opinion.ticker === activeTicker)
+        .sort((left, right) => right.score - left.score || right.confidence - left.confidence),
+    [activeTicker, recommendation.agentOpinions],
+  );
   const handleSave = () =>
     onSave(
       {
@@ -159,28 +171,77 @@ export default function HiveRun({ holdings, candidates, onSave }: HiveRunProps) 
       ) : (
         <div aria-labelledby="details-tab" className="hive-details" role="tabpanel">
           <div className="details-summary">
-            <h3>What went into this decision</h3>
+            <div>
+              <p className="eyebrow">Hive Decision Breakdown</p>
+              <h3>What went into this decision</h3>
+            </div>
+            <div className="details-metrics">
+              <article>
+                <span>Final confidence</span>
+                <strong>{recommendation.confidence}/100</strong>
+              </article>
+              <article>
+                <span>Visible opinions</span>
+                <strong>{sortedOpinions.length}</strong>
+              </article>
+            </div>
             <p>{recommendation.calmNote}</p>
             <p>
               <strong>Bear case:</strong> {recommendation.bearCase}
             </p>
           </div>
 
-          <div className="agent-grid">
-            {recommendation.agentOpinions.map((opinion) => (
+          <div className="ticker-filter" aria-label="Filter hive details by ticker">
+            {detailTickers.map((ticker) => (
+              <button
+                aria-pressed={activeTicker === ticker}
+                className="filter-button"
+                key={ticker}
+                onClick={() => setActiveTicker(ticker)}
+                type="button"
+              >
+                {ticker}
+              </button>
+            ))}
+          </div>
+
+          <div className="agent-breakdown-list" data-testid="agent-breakdown-list">
+            <div className="agent-breakdown-header" aria-hidden="true">
+              <span>Agent</span>
+              <span>Ticker</span>
+              <span>Score</span>
+              <span>Confidence</span>
+              <span>Analysis</span>
+            </div>
+            {sortedOpinions.map((opinion) => (
               <article className="agent-card" key={`${opinion.ticker}-${opinion.agentName}`}>
                 <div className="agent-card-header">
                   <div>
                     <span className="pill">{opinion.ticker}</span>
                     <h3>{opinion.agentName}</h3>
                   </div>
-                  <strong>{opinion.score}/100</strong>
+                  <div className="agent-score">
+                    <strong>{opinion.score}/100</strong>
+                    <span>Score</span>
+                  </div>
                 </div>
-                <p>{opinion.thesis}</p>
-                <p>
-                  <strong>Risk:</strong> {opinion.risk}
-                </p>
-                <p>Confidence: {opinion.confidence}/100</p>
+                <div className="score-bar" aria-label={`${opinion.agentName} score ${opinion.score} out of 100`}>
+                  <span style={{ width: `${opinion.score}%` }} />
+                </div>
+                <dl className="agent-facts">
+                  <div>
+                    <dt>Confidence</dt>
+                    <dd>{opinion.confidence}/100</dd>
+                  </div>
+                  <div>
+                    <dt>Thesis</dt>
+                    <dd>{opinion.thesis}</dd>
+                  </div>
+                  <div>
+                    <dt>Risk</dt>
+                    <dd>{opinion.risk}</dd>
+                  </div>
+                </dl>
               </article>
             ))}
           </div>
