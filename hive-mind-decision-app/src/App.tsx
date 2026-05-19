@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Dashboard from './components/Dashboard';
 import EducationPanel from './components/EducationPanel';
+import GrowthChart from './components/GrowthChart';
 import HiveRun from './components/HiveRun';
 import HoldingDetail from './components/HoldingDetail';
 import Journal from './components/Journal';
@@ -46,6 +47,7 @@ export default function App() {
 
       <div className="app-layout">
         <div className="primary-column">
+          <GrowthChart holdings={sampleHoldings} />
           <Dashboard holdings={sampleHoldings} />
           <HiveRun holdings={sampleHoldings} candidates={marketFacts} onSave={handleSaveDecision} />
         </div>
