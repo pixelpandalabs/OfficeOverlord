@@ -13,15 +13,18 @@ export function App() {
   const repository = useMemo(() => createMemoryRepository(initialSnapshot), [initialSnapshot]);
   const [snapshot, setSnapshot] = useState<OfficeSnapshot>(initialSnapshot);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>("agent-ceo");
-  const reviewQueue = useRef(Promise.resolve());
+  const mutationQueue = useRef(Promise.resolve());
 
   async function handleRunCycle() {
-    const updated = await runCycle(repository);
-    setSnapshot(updated);
+    mutationQueue.current = mutationQueue.current.then(async () => {
+      const updated = await runCycle(repository);
+      setSnapshot(updated);
+    });
+    await mutationQueue.current;
   }
 
   async function updateExportStatus(packageId: string, status: "approved" | "rejected", note: string) {
-    reviewQueue.current = reviewQueue.current.then(async () => {
+    mutationQueue.current = mutationQueue.current.then(async () => {
       const current = await repository.loadSnapshot();
       const targetPackage = current.exports.find((pkg) => pkg.id === packageId);
       if (!targetPackage || targetPackage.status !== "ready_for_review") {
@@ -45,7 +48,7 @@ export function App() {
       await repository.saveSnapshot(updated);
       setSnapshot(updated);
     });
-    await reviewQueue.current;
+    await mutationQueue.current;
   }
 
   return (
