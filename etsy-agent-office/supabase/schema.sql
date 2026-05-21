@@ -1,0 +1,135 @@
+create table if not exists office_snapshots (
+  id text primary key default 'default',
+  snapshot jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists departments (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  name text not null,
+  room_id text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists agents (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  name text not null,
+  role text not null,
+  department_id text not null references departments(id) on delete cascade,
+  room_id text not null,
+  status text not null,
+  current_task text not null,
+  x numeric not null,
+  y numeric not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists work_cycles (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  started_at timestamptz not null,
+  completed_at timestamptz not null,
+  summary text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists ideas (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  cycle_id text not null references work_cycles(id) on delete cascade,
+  title text not null,
+  product_type text not null,
+  niche text not null,
+  rationale text not null,
+  demand_signal integer not null,
+  competition_signal integer not null,
+  novelty_signal integer not null,
+  production_effort integer not null,
+  risk_signal integer not null,
+  created_at timestamptz not null
+);
+
+create table if not exists opportunity_scores (
+  idea_id text primary key references ideas(id) on delete cascade,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  total integer not null,
+  demand integer not null,
+  competition integer not null,
+  novelty integer not null,
+  effort integer not null,
+  risk integer not null,
+  recommendation text not null check (recommendation in ('advance', 'hold', 'reject')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists listing_drafts (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  idea_id text not null references ideas(id) on delete cascade,
+  product_type text not null,
+  title text not null,
+  description text not null,
+  tags text[] not null default '{}',
+  price_suggestion numeric not null,
+  design_prompt text not null,
+  mockup_prompt text not null,
+  compliance_notes text[] not null default '{}',
+  created_at timestamptz not null
+);
+
+create table if not exists export_packages (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  draft_id text not null references listing_drafts(id) on delete cascade,
+  status text not null check (status in ('ready_for_review', 'approved', 'rejected')),
+  folder_name text not null,
+  listing_data jsonb not null,
+  upload_checklist text[] not null default '{}',
+  created_at timestamptz not null
+);
+
+create table if not exists board_reports (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  cycle_id text not null references work_cycles(id) on delete cascade,
+  headline text not null,
+  agent_updates jsonb not null default '[]',
+  opportunities text[] not null default '{}',
+  blockers text[] not null default '{}',
+  decisions_needed text[] not null default '{}',
+  next_actions text[] not null default '{}',
+  created_at timestamptz not null
+);
+
+create table if not exists review_decisions (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  export_package_id text not null references export_packages(id) on delete cascade,
+  decision text not null check (decision in ('approved', 'rejected')),
+  note text not null,
+  created_at timestamptz not null
+);
+
+create table if not exists memory_items (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  source_id text not null,
+  kind text not null check (kind in ('preference', 'avoidance', 'risk', 'seasonal')),
+  text text not null,
+  created_at timestamptz not null
+);
+
+create table if not exists settings (
+  key text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  value jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
