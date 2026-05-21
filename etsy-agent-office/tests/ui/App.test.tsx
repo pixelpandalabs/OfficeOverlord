@@ -7,6 +7,8 @@ describe("App", () => {
   it("runs a cycle and shows board room and export queue output", async () => {
     render(<App />);
 
+    expect(screen.getByTestId("office-canvas")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
 
     expect(await screen.findByText(/Etsy sandbox cycle ready for Board review/i)).toBeInTheDocument();

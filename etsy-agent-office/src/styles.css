@@ -223,3 +223,20 @@ textarea {
   color: #2e6f4e;
   font-weight: 700;
 }
+
+.office-canvas {
+  width: 100%;
+  height: 100vh;
+  min-height: 540px;
+}
+
+.office-canvas canvas {
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .office-canvas {
+    height: 58vh;
+    min-height: 360px;
+  }
+}

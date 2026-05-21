@@ -3,6 +3,7 @@ import { createMemoryRepository } from "./data/repository";
 import { decisionToMemory } from "./domain/memory";
 import { createInitialSnapshot } from "./domain/seed";
 import type { OfficeSnapshot, ReviewDecision } from "./domain/types";
+import { OfficeCanvas } from "./office/OfficeCanvas";
 import { AgentDetailPanel } from "./ui/AgentDetailPanel";
 import { BoardRoomPanel } from "./ui/BoardRoomPanel";
 import { ExportQueue } from "./ui/ExportQueue";
@@ -54,7 +55,7 @@ export function App() {
   return (
     <main className="app-shell">
       <section className="office-stage" aria-label="Top-down office">
-        <div className="office-fallback">Etsy Agent Office</div>
+        <OfficeCanvas snapshot={snapshot} />
       </section>
       <aside className="ops-panel" aria-label="Operations panel">
         <header className="ops-header">
