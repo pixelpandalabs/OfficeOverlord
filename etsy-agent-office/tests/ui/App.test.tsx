@@ -2,8 +2,58 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
+import type { OfficeRepository } from "../../src/data/repository";
+import { createMemoryRepository } from "../../src/data/repository";
+import type { OfficeRepositorySelection } from "../../src/data/persistence";
+import { createInitialSnapshot } from "../../src/domain/seed";
+import type { OfficeSnapshot } from "../../src/domain/types";
+
+function selection(repository: OfficeRepository, label: string): OfficeRepositorySelection {
+  return {
+    repository,
+    kind: label.toLowerCase() as OfficeRepositorySelection["kind"],
+    label
+  };
+}
+
+function snapshotWithMemory(text: string): OfficeSnapshot {
+  const snapshot = createInitialSnapshot();
+  snapshot.memory.push({
+    id: "memory-seeded-preference",
+    sourceId: "test-seed",
+    kind: "preference",
+    text,
+    createdAt: "2026-05-21T00:00:00.000Z"
+  });
+  return snapshot;
+}
 
 describe("App", () => {
+  it("loads an existing repository snapshot before running work", async () => {
+    const repository = createMemoryRepository(snapshotWithMemory("Prefer clean hobby niches."));
+
+    render(<App repositorySelection={selection(repository, "Supabase")} />);
+
+    expect(screen.getByText("Loading saved office state...")).toBeInTheDocument();
+    expect(await screen.findByText("Persistence: Supabase")).toBeInTheDocument();
+    expect(await screen.findByText("Memory items: 1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run cycle" })).toBeEnabled();
+  });
+
+  it("shows setup warnings while keeping the fallback repository usable", async () => {
+    const setupError = "Supabase persistence needs VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.";
+    const repositorySelection = {
+      ...selection(createMemoryRepository(createInitialSnapshot()), "Memory"),
+      setupError
+    };
+
+    render(<App repositorySelection={repositorySelection} />);
+
+    expect(await screen.findByText("Persistence: Memory")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(setupError);
+    expect(screen.getByRole("button", { name: "Run cycle" })).toBeEnabled();
+  });
+
   it("runs a cycle and shows board room and export queue output", async () => {
     render(<App />);
 
@@ -12,6 +62,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Production" })).toBeInTheDocument();
     expect(screen.getByText("No approved packages are ready for export yet.")).toBeInTheDocument();
 
+    expect(await screen.findByText("Persistence: Local")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
 
     expect(await screen.findByText(/Etsy sandbox cycle ready for Board review/i)).toBeInTheDocument();

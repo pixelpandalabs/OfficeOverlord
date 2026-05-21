@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createMemoryRepository } from "./data/repository";
+import { selectOfficeRepository, type OfficeRepositorySelection } from "./data/persistence";
 import { decisionToMemory } from "./domain/memory";
 import { buildApprovedProductionExports } from "./domain/productionExports";
 import { createInitialSnapshot } from "./domain/seed";
@@ -15,12 +15,21 @@ import { createCycleScheduler } from "./workers/scheduler";
 
 const AUTO_RUN_INTERVAL_MS = 15 * 60 * 1000;
 
-export function App() {
+export interface AppProps {
+  repositorySelection?: OfficeRepositorySelection;
+}
+
+export function App({ repositorySelection }: AppProps = {}) {
   const initialSnapshot = useMemo(() => createInitialSnapshot(), []);
-  const repository = useMemo(() => createMemoryRepository(initialSnapshot), [initialSnapshot]);
+  const selectedRepository = useMemo(
+    () => repositorySelection ?? selectOfficeRepository({ initialSnapshot }),
+    [initialSnapshot, repositorySelection]
+  );
+  const { repository } = selectedRepository;
   const [snapshot, setSnapshot] = useState<OfficeSnapshot>(initialSnapshot);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>("agent-ceo");
   const [isAutoRunning, setIsAutoRunning] = useState(false);
+  const [isLoadingSnapshot, setIsLoadingSnapshot] = useState(true);
   const [operationError, setOperationError] = useState<string | null>(null);
   const mutationQueue = useMemo(() => createMutationQueue(), []);
   const productionExports = useMemo(() => buildApprovedProductionExports(snapshot), [snapshot]);
@@ -30,6 +39,10 @@ export function App() {
   }, [mutationQueue, repository]);
 
   const handleRunCycle = useCallback(async () => {
+    if (isLoadingSnapshot) {
+      return;
+    }
+
     try {
       const updated = await queueRunCycle();
       setOperationError(null);
@@ -37,7 +50,7 @@ export function App() {
     } catch (error) {
       setOperationError(error instanceof Error ? error.message : "Cycle failed.");
     }
-  }, [queueRunCycle]);
+  }, [isLoadingSnapshot, queueRunCycle]);
 
   const handleScheduledSnapshot = useCallback((updated: OfficeSnapshot) => {
     setOperationError(null);
@@ -54,20 +67,63 @@ export function App() {
   );
 
   useEffect(() => {
-    if (!isAutoRunning) {
+    if (isLoadingSnapshot || !isAutoRunning) {
       scheduler.stop();
       return undefined;
     }
 
     scheduler.start();
     return () => scheduler.stop();
-  }, [isAutoRunning, scheduler]);
+  }, [isAutoRunning, isLoadingSnapshot, scheduler]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSavedSnapshot() {
+      setIsLoadingSnapshot(true);
+
+      try {
+        const savedSnapshot = await repository.loadSnapshot();
+
+        if (cancelled) {
+          return;
+        }
+
+        setSnapshot(savedSnapshot);
+        setOperationError(selectedRepository.setupError ?? null);
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+
+        setOperationError(error instanceof Error ? error.message : "Saved office state failed to load.");
+      } finally {
+        if (!cancelled) {
+          setIsLoadingSnapshot(false);
+        }
+      }
+    }
+
+    loadSavedSnapshot();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [repository, selectedRepository.setupError]);
 
   function handleToggleAutoRun() {
+    if (isLoadingSnapshot) {
+      return;
+    }
+
     setIsAutoRunning((current) => !current);
   }
 
   async function updateExportStatus(packageId: string, status: "approved" | "rejected", note: string) {
+    if (isLoadingSnapshot) {
+      return;
+    }
+
     try {
       const updated = await mutationQueue.enqueue(async () => {
         const current = await repository.loadSnapshot();
@@ -115,14 +171,18 @@ export function App() {
           <div>
             <h1>Etsy Agent Office</h1>
             <p>Sandbox mode. Manual export only.</p>
+            <p>Persistence: {selectedRepository.label}</p>
           </div>
           <div className="header-actions">
-            <button className="primary-action" onClick={handleRunCycle}>Run cycle</button>
-            <button className="secondary-action" onClick={handleToggleAutoRun}>
+            <button className="primary-action" onClick={handleRunCycle} disabled={isLoadingSnapshot}>
+              Run cycle
+            </button>
+            <button className="secondary-action" onClick={handleToggleAutoRun} disabled={isLoadingSnapshot}>
               {isAutoRunning ? "Pause auto-run" : "Start auto-run"}
             </button>
           </div>
         </header>
+        {isLoadingSnapshot ? <p>Loading saved office state...</p> : null}
         {operationError ? <p className="operation-error" role="alert">{operationError}</p> : null}
         <AgentDetailPanel agents={snapshot.agents} selectedAgentId={selectedAgentId} onSelectAgent={setSelectedAgentId} />
         <BoardRoomPanel report={snapshot.latestReport} />
