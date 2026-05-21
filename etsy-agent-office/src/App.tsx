@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createMemoryRepository } from "./data/repository";
 import { decisionToMemory } from "./domain/memory";
 import { createInitialSnapshot } from "./domain/seed";
@@ -7,49 +7,93 @@ import { OfficeCanvas } from "./office/OfficeCanvas";
 import { AgentDetailPanel } from "./ui/AgentDetailPanel";
 import { BoardRoomPanel } from "./ui/BoardRoomPanel";
 import { ExportQueue } from "./ui/ExportQueue";
+import { createMutationQueue } from "./workers/mutationQueue";
 import { runCycle } from "./workers/runCycle";
+import { createCycleScheduler } from "./workers/scheduler";
+
+const AUTO_RUN_INTERVAL_MS = 15 * 60 * 1000;
 
 export function App() {
   const initialSnapshot = useMemo(() => createInitialSnapshot(), []);
   const repository = useMemo(() => createMemoryRepository(initialSnapshot), [initialSnapshot]);
   const [snapshot, setSnapshot] = useState<OfficeSnapshot>(initialSnapshot);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>("agent-ceo");
-  const mutationQueue = useRef(Promise.resolve());
+  const [isAutoRunning, setIsAutoRunning] = useState(false);
+  const [operationError, setOperationError] = useState<string | null>(null);
+  const mutationQueue = useMemo(() => createMutationQueue(), []);
 
-  async function handleRunCycle() {
-    mutationQueue.current = mutationQueue.current.then(async () => {
-      const updated = await runCycle(repository);
+  const queueRunCycle = useCallback(() => {
+    return mutationQueue.enqueue(async () => runCycle(repository));
+  }, [mutationQueue, repository]);
+
+  const handleRunCycle = useCallback(async () => {
+    try {
+      const updated = await queueRunCycle();
+      setOperationError(null);
       setSnapshot(updated);
-    });
-    await mutationQueue.current;
+    } catch (error) {
+      setOperationError(error instanceof Error ? error.message : "Cycle failed.");
+    }
+  }, [queueRunCycle]);
+
+  const handleScheduledSnapshot = useCallback((updated: OfficeSnapshot) => {
+    setOperationError(null);
+    setSnapshot(updated);
+  }, []);
+
+  const handleScheduledError = useCallback((error: unknown) => {
+    setOperationError(error instanceof Error ? error.message : "Scheduled cycle failed.");
+  }, []);
+
+  const scheduler = useMemo(
+    () => createCycleScheduler(queueRunCycle, AUTO_RUN_INTERVAL_MS, handleScheduledSnapshot, handleScheduledError),
+    [handleScheduledError, handleScheduledSnapshot, queueRunCycle]
+  );
+
+  useEffect(() => {
+    if (!isAutoRunning) {
+      scheduler.stop();
+      return undefined;
+    }
+
+    scheduler.start();
+    return () => scheduler.stop();
+  }, [isAutoRunning, scheduler]);
+
+  function handleToggleAutoRun() {
+    setIsAutoRunning((current) => !current);
   }
 
   async function updateExportStatus(packageId: string, status: "approved" | "rejected", note: string) {
-    mutationQueue.current = mutationQueue.current.then(async () => {
-      const current = await repository.loadSnapshot();
-      const targetPackage = current.exports.find((pkg) => pkg.id === packageId);
-      if (!targetPackage || targetPackage.status !== "ready_for_review") {
-        setSnapshot(current);
-        return;
-      }
+    try {
+      const updated = await mutationQueue.enqueue(async () => {
+        const current = await repository.loadSnapshot();
+        const targetPackage = current.exports.find((pkg) => pkg.id === packageId);
+        if (!targetPackage || targetPackage.status !== "ready_for_review") {
+          return current;
+        }
 
-      const createdAt = new Date().toISOString();
-      const decision: ReviewDecision = {
-        id: `decision-${packageId}-${createdAt}`,
-        exportPackageId: packageId,
-        decision: status,
-        note: note.trim() || "No note provided.",
-        createdAt
-      };
-      const updated: OfficeSnapshot = {
-        ...current,
-        exports: current.exports.map((pkg) => (pkg.id === packageId ? { ...pkg, status } : pkg)),
-        memory: [...current.memory, decisionToMemory(decision)]
-      };
-      await repository.saveSnapshot(updated);
+        const createdAt = new Date().toISOString();
+        const decision: ReviewDecision = {
+          id: `decision-${packageId}-${createdAt}`,
+          exportPackageId: packageId,
+          decision: status,
+          note: note.trim() || "No note provided.",
+          createdAt
+        };
+        const updated: OfficeSnapshot = {
+          ...current,
+          exports: current.exports.map((pkg) => (pkg.id === packageId ? { ...pkg, status } : pkg)),
+          memory: [...current.memory, decisionToMemory(decision)]
+        };
+        await repository.saveSnapshot(updated);
+        return updated;
+      });
+      setOperationError(null);
       setSnapshot(updated);
-    });
-    await mutationQueue.current;
+    } catch (error) {
+      setOperationError(error instanceof Error ? error.message : "Review update failed.");
+    }
   }
 
   return (
@@ -63,8 +107,14 @@ export function App() {
             <h1>Etsy Agent Office</h1>
             <p>Sandbox mode. Manual export only.</p>
           </div>
-          <button className="primary-action" onClick={handleRunCycle}>Run cycle</button>
+          <div className="header-actions">
+            <button className="primary-action" onClick={handleRunCycle}>Run cycle</button>
+            <button className="secondary-action" onClick={handleToggleAutoRun}>
+              {isAutoRunning ? "Pause auto-run" : "Start auto-run"}
+            </button>
+          </div>
         </header>
+        {operationError ? <p className="operation-error" role="alert">{operationError}</p> : null}
         <AgentDetailPanel agents={snapshot.agents} selectedAgentId={selectedAgentId} onSelectAgent={setSelectedAgentId} />
         <BoardRoomPanel report={snapshot.latestReport} />
         <p className="memory-count">Memory items: {snapshot.memory.length}</p>

@@ -8,6 +8,7 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getByTestId("office-canvas")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start auto-run" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
 
