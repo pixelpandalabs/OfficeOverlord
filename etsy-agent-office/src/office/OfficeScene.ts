@@ -55,6 +55,7 @@ export class OfficeScene extends Phaser.Scene {
 
     this.renderRooms(this.snapshot.rooms);
     this.renderAgents(this.snapshot.agents);
+    this.markCanvasRendered(this.snapshot);
   }
 
   private renderRooms(rooms: Room[]) {
@@ -134,6 +135,12 @@ export class OfficeScene extends Phaser.Scene {
 
     this.agentRenders.set(agent.id, render);
     return render;
+  }
+
+  private markCanvasRendered(snapshot: OfficeSnapshot) {
+    this.game.canvas.dataset.officeRenderedCycleId = snapshot.latestCycle?.id ?? "initial";
+    this.game.canvas.dataset.officeRenderedExportStatus =
+      snapshot.agents.find((agent) => agent.id === "agent-export")?.status ?? "unknown";
   }
 }
 
