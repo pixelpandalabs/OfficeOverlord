@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { createMemoryRepository } from "./data/repository";
 import { decisionToMemory } from "./domain/memory";
 import { createInitialSnapshot } from "./domain/seed";
@@ -13,6 +13,7 @@ export function App() {
   const repository = useMemo(() => createMemoryRepository(initialSnapshot), [initialSnapshot]);
   const [snapshot, setSnapshot] = useState<OfficeSnapshot>(initialSnapshot);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>("agent-ceo");
+  const reviewQueue = useRef(Promise.resolve());
 
   async function handleRunCycle() {
     const updated = await runCycle(repository);
@@ -20,21 +21,31 @@ export function App() {
   }
 
   async function updateExportStatus(packageId: string, status: "approved" | "rejected", note: string) {
-    const createdAt = new Date().toISOString();
-    const decision: ReviewDecision = {
-      id: `decision-${packageId}-${createdAt}`,
-      exportPackageId: packageId,
-      decision: status,
-      note: note.trim() || "No note provided.",
-      createdAt
-    };
-    const updated: OfficeSnapshot = {
-      ...snapshot,
-      exports: snapshot.exports.map((pkg) => (pkg.id === packageId ? { ...pkg, status } : pkg)),
-      memory: [...snapshot.memory, decisionToMemory(decision)]
-    };
-    await repository.saveSnapshot(updated);
-    setSnapshot(updated);
+    reviewQueue.current = reviewQueue.current.then(async () => {
+      const current = await repository.loadSnapshot();
+      const targetPackage = current.exports.find((pkg) => pkg.id === packageId);
+      if (!targetPackage || targetPackage.status !== "ready_for_review") {
+        setSnapshot(current);
+        return;
+      }
+
+      const createdAt = new Date().toISOString();
+      const decision: ReviewDecision = {
+        id: `decision-${packageId}-${createdAt}`,
+        exportPackageId: packageId,
+        decision: status,
+        note: note.trim() || "No note provided.",
+        createdAt
+      };
+      const updated: OfficeSnapshot = {
+        ...current,
+        exports: current.exports.map((pkg) => (pkg.id === packageId ? { ...pkg, status } : pkg)),
+        memory: [...current.memory, decisionToMemory(decision)]
+      };
+      await repository.saveSnapshot(updated);
+      setSnapshot(updated);
+    });
+    await reviewQueue.current;
   }
 
   return (

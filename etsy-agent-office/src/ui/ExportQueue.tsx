@@ -16,13 +16,22 @@ export function ExportQueue({ exports, onApprove, onReject }: ExportQueueProps) 
       ) : (
         <div className="export-list">
           {exports.map((pkg) => (
-            <article className="export-card" key={pkg.id}>
+            <article className="export-card" key={pkg.id} aria-label={`Export package: ${pkg.listingData.title}`}>
               <h3>{pkg.listingData.title}</h3>
               <p>{pkg.listingData.description}</p>
               <p>
                 <strong>Status:</strong> {pkg.status.replaceAll("_", " ")}
               </p>
-              <ReviewControls packageId={pkg.id} onApprove={onApprove} onReject={onReject} />
+              {pkg.status === "ready_for_review" ? (
+                <ReviewControls
+                  packageId={pkg.id}
+                  packageTitle={pkg.listingData.title}
+                  onApprove={onApprove}
+                  onReject={onReject}
+                />
+              ) : (
+                <p className="review-complete">Review recorded.</p>
+              )}
             </article>
           ))}
         </div>

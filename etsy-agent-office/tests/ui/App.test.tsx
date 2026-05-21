@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
 
@@ -10,13 +10,16 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
 
     expect(await screen.findByText(/Etsy sandbox cycle ready for Board review/i)).toBeInTheDocument();
-    expect(screen.getAllByText("Retro Pickleball Club Shirt")[0]).toBeInTheDocument();
-    fireEvent.change(screen.getAllByLabelText(/Review note/i)[0], {
+    const exportCard = screen.getByRole("article", { name: /Export package: Retro Pickleball Club Shirt/i });
+
+    expect(within(exportCard).getByRole("heading", { name: "Retro Pickleball Club Shirt" })).toBeInTheDocument();
+    fireEvent.change(within(exportCard).getByLabelText(/Review note for Retro Pickleball Club Shirt/i), {
       target: { value: "This clean hobby niche is a good direction." }
     });
-    fireEvent.click(screen.getAllByRole("button", { name: /Approve/i })[0]);
+    fireEvent.click(within(exportCard).getByRole("button", { name: /Approve Retro Pickleball Club Shirt/i }));
 
-    expect(await screen.findByText("approved")).toBeInTheDocument();
+    expect(await within(exportCard).findByText("approved")).toBeInTheDocument();
     expect(await screen.findByText("Memory items: 1")).toBeInTheDocument();
+    expect(within(exportCard).queryByRole("button", { name: /Approve Retro Pickleball Club Shirt/i })).not.toBeInTheDocument();
   });
 });

@@ -17,6 +17,7 @@ export function AgentDetailPanel({ agents, selectedAgentId, onSelectAgent }: Age
           <button
             key={agent.id}
             className={agent.id === selected.id ? "agent-row active" : "agent-row"}
+            aria-pressed={agent.id === selected.id}
             onClick={() => onSelectAgent(agent.id)}
           >
             <span>{agent.name}</span>
