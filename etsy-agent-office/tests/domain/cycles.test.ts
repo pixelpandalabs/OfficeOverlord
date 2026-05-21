@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialSnapshot } from "../../src/domain/seed";
 import { runSyntheticEtsyCycle } from "../../src/domain/cycles";
 
@@ -6,6 +6,10 @@ const fixedDate = new Date("2026-05-21T12:00:00.123Z");
 const expectedCycleId = "cycle-1779364800123";
 
 describe("runSyntheticEtsyCycle", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("creates a complete cycle with ideas, scores, drafts, exports, and a board report", () => {
     const snapshot = createInitialSnapshot();
     const result = runSyntheticEtsyCycle(snapshot, fixedDate);
@@ -64,6 +68,26 @@ describe("runSyntheticEtsyCycle", () => {
     firstFolderNames.forEach((folderName) => {
       expect(secondFolderNames).not.toContain(folderName);
     });
+  });
+
+  it("uses unique cycle IDs across rapid default calls in the same millisecond", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-21T12:00:00.789Z"));
+
+    const results = Array.from({ length: 10 }, () => runSyntheticEtsyCycle(createInitialSnapshot()));
+    const cycleIds = results.map((result) => result.latestCycle?.id);
+
+    expect(new Set(cycleIds).size).toBe(cycleIds.length);
+  });
+
+  it("uses unique export folder names across rapid default calls in the same millisecond", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-21T12:00:00.789Z"));
+
+    const folderNames = Array.from({ length: 10 }, () => runSyntheticEtsyCycle(createInitialSnapshot()))
+      .flatMap((result) => result.exports.map((exportPackage) => exportPackage.folderName));
+
+    expect(new Set(folderNames).size).toBe(folderNames.length);
   });
 
   it("does not mutate original snapshot arrays or agent objects", () => {

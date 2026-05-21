@@ -17,6 +17,26 @@ function cycleIdFor(startedAt: Date): string {
   return `cycle-${startedAt.getTime()}`;
 }
 
+let lastDefaultCycleMs = -1;
+let defaultCycleSequence = 0;
+
+function createDefaultCycleStamp(): { cycleId: string; startedAt: Date } {
+  const startedAt = new Date();
+  const startedAtMs = startedAt.getTime();
+
+  if (startedAtMs === lastDefaultCycleMs) {
+    defaultCycleSequence += 1;
+  } else {
+    lastDefaultCycleMs = startedAtMs;
+    defaultCycleSequence = 0;
+  }
+
+  return {
+    cycleId: `${cycleIdFor(startedAt)}-${defaultCycleSequence}`,
+    startedAt
+  };
+}
+
 function createIdeas(cycleId: string, createdAt: string): IdeaCandidate[] {
   return [
     {
@@ -155,10 +175,12 @@ function updateAgents(agents: Agent[], exportCount: number): Agent[] {
   }));
 }
 
-export function runSyntheticEtsyCycle(snapshot: OfficeSnapshot, startedAt: Date = new Date()): OfficeSnapshot {
-  const cycleId = cycleIdFor(startedAt);
-  const startedAtIso = startedAt.toISOString();
-  const completedAtIso = addMinutes(startedAt, 45).toISOString();
+export function runSyntheticEtsyCycle(snapshot: OfficeSnapshot, startedAt?: Date): OfficeSnapshot {
+  const cycleStamp = startedAt === undefined ? createDefaultCycleStamp() : { cycleId: cycleIdFor(startedAt), startedAt };
+  const cycleId = cycleStamp.cycleId;
+  const cycleStartedAt = cycleStamp.startedAt;
+  const startedAtIso = cycleStartedAt.toISOString();
+  const completedAtIso = addMinutes(cycleStartedAt, 45).toISOString();
   const ideas = createIdeas(cycleId, startedAtIso);
   const scores = ideas.map(scoreOpportunity);
   const advancedIdeas = ideas.filter((idea) => {
