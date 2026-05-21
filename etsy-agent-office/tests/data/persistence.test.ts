@@ -87,6 +87,10 @@ describe("selectOfficeRepository", () => {
     expect(selection.kind).toBe("memory");
     expect(selection.label).toBe("Memory");
     expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.getItem).not.toHaveBeenCalled();
+    expect(storage.key).not.toHaveBeenCalled();
+    expect(storage.removeItem).not.toHaveBeenCalled();
+    expect(storage.clear).not.toHaveBeenCalled();
     expect(loaded.memory[0].text).toBe("Stored in memory.");
   });
 
