@@ -17,4 +17,20 @@ describe("decisionToMemory", () => {
     expect(memory.kind).toBe("preference");
     expect(memory.text).toContain("clean text designs");
   });
+
+  it("turns a rejected review decision into avoidance memory", () => {
+    const decision: ReviewDecision = {
+      id: "decision-2",
+      exportPackageId: "export-2",
+      decision: "rejected",
+      note: "Avoid crowded quote-shirt niches.",
+      createdAt: "2026-05-21T10:30:00.000Z"
+    };
+
+    const memory = decisionToMemory(decision);
+
+    expect(memory.kind).toBe("avoidance");
+    expect(memory.text).toContain("User rejected export export-2");
+    expect(memory.text).toContain("Avoid crowded quote-shirt niches.");
+  });
 });
