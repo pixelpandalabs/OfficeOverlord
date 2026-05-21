@@ -84,7 +84,13 @@ export function App() {
         const updated: OfficeSnapshot = {
           ...current,
           exports: current.exports.map((pkg) => (pkg.id === packageId ? { ...pkg, status } : pkg)),
-          memory: [...current.memory, decisionToMemory(decision)]
+          memory: [
+            ...current.memory,
+            decisionToMemory(decision, {
+              listingTitle: targetPackage.listingData.title,
+              productType: targetPackage.listingData.productType
+            })
+          ]
         };
         await repository.saveSnapshot(updated);
         return updated;

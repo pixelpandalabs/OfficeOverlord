@@ -33,4 +33,21 @@ describe("decisionToMemory", () => {
     expect(memory.text).toContain("User rejected export export-2");
     expect(memory.text).toContain("Avoid crowded quote-shirt niches.");
   });
+
+  it("includes listing context when review metadata is available", () => {
+    const decision: ReviewDecision = {
+      id: "decision-3",
+      exportPackageId: "export-3",
+      decision: "rejected",
+      note: "Too close to a crowded angle.",
+      createdAt: "2026-05-21T11:00:00.000Z"
+    };
+
+    const memory = decisionToMemory(decision, {
+      listingTitle: "Retro Pickleball Club Shirt",
+      productType: "t-shirt"
+    });
+
+    expect(memory.text).toContain("User rejected Retro Pickleball Club Shirt (t-shirt)");
+  });
 });

@@ -31,6 +31,18 @@ export function BoardRoomPanel({ report }: BoardRoomPanelProps) {
               <li key={decision}>{decision}</li>
             ))}
           </ul>
+          <h3>Safety Blockers</h3>
+          <ul>
+            {report.blockers.map((blocker) => (
+              <li key={blocker}>{blocker}</li>
+            ))}
+          </ul>
+          <h3>Next Actions</h3>
+          <ul>
+            {report.nextActions.map((action) => (
+              <li key={action}>{action}</li>
+            ))}
+          </ul>
         </>
       ) : (
         <p>No Board Room report yet. Run a cycle to generate the first update.</p>

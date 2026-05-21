@@ -13,6 +13,8 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
 
     expect(await screen.findByText(/Etsy sandbox cycle ready for Board review/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Manual upload required/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Generate final artwork and mockups only after Board approval/i)).toBeInTheDocument();
     const exportCard = screen.getByRole("article", { name: /Export package: Retro Pickleball Club Shirt/i });
 
     expect(within(exportCard).getByRole("heading", { name: "Retro Pickleball Club Shirt" })).toBeInTheDocument();

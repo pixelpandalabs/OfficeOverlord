@@ -4,7 +4,7 @@ import { runSyntheticEtsyCycle } from "../src/domain/cycles";
 import { buildExportManifest, buildListingJson } from "../src/domain/exports";
 import { createInitialSnapshot } from "../src/domain/seed";
 
-const snapshot = runSyntheticEtsyCycle(createInitialSnapshot(), new Date());
+const snapshot = runSyntheticEtsyCycle(createInitialSnapshot());
 const root = join(process.cwd(), "exports");
 
 await mkdir(root, { recursive: true });

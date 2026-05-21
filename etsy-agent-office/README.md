@@ -22,7 +22,7 @@ npm run write:export
 2. Click `Run cycle` or start 15-minute auto-run.
 3. Review the Board Room report.
 4. Approve or reject each export package with a note.
-5. Use the review notes as in-session guidance while persistence is still in-memory.
+5. Use the review notes as in-session guidance while persistence is still in-memory. Rejected listing titles are avoided during later cycles in the same dashboard session.
 6. Run `npm run write:export` when you want fresh local `manifest.md` and `listing.json` files for manual Etsy upload prep.
 
 The dashboard and headless export script do not share state yet. The dashboard review queue is in-memory, while `npm run write:export` creates a new deterministic sandbox cycle. Shared persistence is the next Supabase wiring step.
@@ -42,7 +42,7 @@ $env:VITE_SUPABASE_URL="https://your-project.supabase.co"
 $env:VITE_SUPABASE_ANON_KEY="your-anon-key"
 ```
 
-Apply `supabase/schema.sql` to create the tables. Row-level security is enabled deny-by-default, so add least-privilege policies before using browser persistence with a real project.
+Apply `supabase/schema.sql` to create the tables. Row-level security is enabled deny-by-default, so add least-privilege policies before using browser persistence with a real project. The current Supabase adapter stores whole snapshots, so add optimistic concurrency, append-only writes, or an RPC update path before running multiple browser tabs or headless workers against the same project.
 
 ## Migration Notes
 

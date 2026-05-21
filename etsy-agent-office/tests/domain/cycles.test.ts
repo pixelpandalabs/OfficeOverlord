@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInitialSnapshot } from "../../src/domain/seed";
 import { runSyntheticEtsyCycle } from "../../src/domain/cycles";
+import type { MemoryItem } from "../../src/domain/types";
 
 const fixedDate = new Date("2026-05-21T12:00:00.123Z");
 const expectedCycleId = "cycle-1779364800123";
@@ -124,5 +125,25 @@ describe("runSyntheticEtsyCycle", () => {
       expect(exportPackage.listingData.complianceNotes).toEqual(draft?.complianceNotes);
       expect(exportPackage.listingData.complianceNotes).not.toBe(draft?.complianceNotes);
     });
+  });
+
+  it("uses avoidance memory to skip a previously rejected listing title", () => {
+    const rejectedMemory: MemoryItem = {
+      id: "memory-rejected-pickleball",
+      sourceId: "decision-rejected-pickleball",
+      kind: "avoidance",
+      text: "User rejected Retro Pickleball Club Shirt (t-shirt): Too crowded.",
+      createdAt: "2026-05-21T11:00:00.000Z"
+    };
+    const snapshot = {
+      ...createInitialSnapshot(),
+      memory: [rejectedMemory]
+    };
+
+    const result = runSyntheticEtsyCycle(snapshot, fixedDate);
+
+    expect(result.exports.some((pkg) => pkg.listingData.title === "Retro Pickleball Club Shirt")).toBe(false);
+    expect(result.latestReport?.blockers).toContain("User feedback memory avoided repeat export: Retro Pickleball Club Shirt.");
+    expect(result.latestReport?.agentUpdates.some((update) => update.update.includes("Applied 1 feedback memory item"))).toBe(true);
   });
 });

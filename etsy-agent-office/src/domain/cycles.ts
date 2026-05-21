@@ -114,6 +114,13 @@ function createDraft(idea: IdeaCandidate, createdAt: string, index: number): Lis
   };
 }
 
+function isAvoidedByMemory(idea: IdeaCandidate, snapshot: OfficeSnapshot): boolean {
+  const normalizedTitle = idea.title.toLowerCase();
+  return snapshot.memory.some((memory) => {
+    return memory.kind === "avoidance" && memory.text.toLowerCase().includes(normalizedTitle);
+  });
+}
+
 function createExportPackage(draft: ListingDraft, createdAt: string, index: number): ExportPackage {
   const exportId = draft.id.replace("-draft-", "-export-");
 
@@ -183,7 +190,12 @@ export function runSyntheticEtsyCycle(snapshot: OfficeSnapshot, startedAt?: Date
   const completedAtIso = addMinutes(cycleStartedAt, 45).toISOString();
   const ideas = createIdeas(cycleId, startedAtIso);
   const scores = ideas.map(scoreOpportunity);
+  const avoidedIdeas = ideas.filter((idea) => isAvoidedByMemory(idea, snapshot));
   const advancedIdeas = ideas.filter((idea) => {
+    if (isAvoidedByMemory(idea, snapshot)) {
+      return false;
+    }
+
     return scores.find((score) => score.ideaId === idea.id)?.recommendation === "advance";
   });
   const drafts = advancedIdeas.map((idea, index) => createDraft(idea, completedAtIso, index));
@@ -220,12 +232,22 @@ export function runSyntheticEtsyCycle(snapshot: OfficeSnapshot, startedAt?: Date
         agentId: "agent-export",
         agentName: "Export Manager",
         update: `Packaged ${exports.length} listing export set${exports.length === 1 ? "" : "s"} for manual approval.`
-      }
+      },
+      ...(snapshot.memory.length > 0
+        ? [
+            {
+              agentId: "agent-ceo",
+              agentName: "CEO",
+              update: `Applied ${snapshot.memory.length} feedback memory item${snapshot.memory.length === 1 ? "" : "s"} while planning this cycle.`
+            }
+          ]
+        : [])
     ],
     opportunities: advancedIdeas.map((idea) => idea.title),
     blockers: [
       "Manual upload required: exports are prepared for review only and must not auto-publish to Etsy.",
-      "Protected franchise concepts should remain rejected unless replaced with fully original, non-infringing angles."
+      "Protected franchise concepts should remain rejected unless replaced with fully original, non-infringing angles.",
+      ...avoidedIdeas.map((idea) => `User feedback memory avoided repeat export: ${idea.title}.`)
     ],
     decisionsNeeded: [
       `Review ${exports.length} export package${exports.length === 1 ? "" : "s"} for copy, pricing, and compliance before upload.`
