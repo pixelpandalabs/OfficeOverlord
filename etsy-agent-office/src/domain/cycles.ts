@@ -121,6 +121,11 @@ function isAvoidedByMemory(idea: IdeaCandidate, snapshot: OfficeSnapshot): boole
   });
 }
 
+function isAlreadyExported(idea: IdeaCandidate, snapshot: OfficeSnapshot): boolean {
+  const normalizedTitle = idea.title.toLowerCase();
+  return snapshot.exports.some((pkg) => pkg.listingData.title.toLowerCase() === normalizedTitle);
+}
+
 function createExportPackage(draft: ListingDraft, createdAt: string, index: number): ExportPackage {
   const exportId = draft.id.replace("-draft-", "-export-");
 
@@ -191,8 +196,9 @@ export function runSyntheticEtsyCycle(snapshot: OfficeSnapshot, startedAt?: Date
   const ideas = createIdeas(cycleId, startedAtIso);
   const scores = ideas.map(scoreOpportunity);
   const avoidedIdeas = ideas.filter((idea) => isAvoidedByMemory(idea, snapshot));
+  const existingExportIdeas = ideas.filter((idea) => isAlreadyExported(idea, snapshot));
   const advancedIdeas = ideas.filter((idea) => {
-    if (isAvoidedByMemory(idea, snapshot)) {
+    if (isAvoidedByMemory(idea, snapshot) || isAlreadyExported(idea, snapshot)) {
       return false;
     }
 
@@ -247,11 +253,15 @@ export function runSyntheticEtsyCycle(snapshot: OfficeSnapshot, startedAt?: Date
     blockers: [
       "Manual upload required: exports are prepared for review only and must not auto-publish to Etsy.",
       "Protected franchise concepts should remain rejected unless replaced with fully original, non-infringing angles.",
-      ...avoidedIdeas.map((idea) => `User feedback memory avoided repeat export: ${idea.title}.`)
+      ...avoidedIdeas.map((idea) => `User feedback memory avoided repeat export: ${idea.title}.`),
+      ...existingExportIdeas.map((idea) => `Existing export queue already covers: ${idea.title}.`)
     ],
-    decisionsNeeded: [
-      `Review ${exports.length} export package${exports.length === 1 ? "" : "s"} for copy, pricing, and compliance before upload.`
-    ],
+    decisionsNeeded:
+      exports.length === 0
+        ? ["No new export packages need review right now."]
+        : [
+            `Review ${exports.length} export package${exports.length === 1 ? "" : "s"} for copy, pricing, and compliance before upload.`
+          ],
     nextActions: [
       "Approve or revise each ready_for_review export package.",
       "Generate final artwork and mockups only after Board approval.",

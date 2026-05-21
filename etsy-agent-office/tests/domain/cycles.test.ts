@@ -146,4 +146,26 @@ describe("runSyntheticEtsyCycle", () => {
     expect(result.latestReport?.blockers).toContain("User feedback memory avoided repeat export: Retro Pickleball Club Shirt.");
     expect(result.latestReport?.agentUpdates.some((update) => update.update.includes("Applied 1 feedback memory item"))).toBe(true);
   });
+
+  it("does not create duplicate review packages for titles already in the queue", () => {
+    const firstCycle = runSyntheticEtsyCycle(createInitialSnapshot(), fixedDate);
+    const secondCycle = runSyntheticEtsyCycle(firstCycle, new Date("2026-05-21T13:00:00.123Z"));
+
+    expect(secondCycle.exports).toHaveLength(firstCycle.exports.length);
+    expect(secondCycle.latestReport?.decisionsNeeded).toContain("No new export packages need review right now.");
+    expect(secondCycle.latestReport?.blockers).toContain("Existing export queue already covers: Retro Pickleball Club Shirt.");
+    expect(secondCycle.latestReport?.blockers).toContain("Existing export queue already covers: Chaos Garden Planner Printable.");
+  });
+
+  it("does not create duplicate review packages for approved listing titles", () => {
+    const firstCycle = runSyntheticEtsyCycle(createInitialSnapshot(), fixedDate);
+    const approvedCycle = {
+      ...firstCycle,
+      exports: firstCycle.exports.map((pkg) => ({ ...pkg, status: "approved" as const }))
+    };
+    const secondCycle = runSyntheticEtsyCycle(approvedCycle, new Date("2026-05-21T13:00:00.123Z"));
+
+    expect(secondCycle.exports).toHaveLength(approvedCycle.exports.length);
+    expect(secondCycle.latestReport?.opportunities).toEqual([]);
+  });
 });

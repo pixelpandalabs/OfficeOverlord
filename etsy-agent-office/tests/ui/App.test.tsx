@@ -23,8 +23,14 @@ describe("App", () => {
     });
     fireEvent.click(within(exportCard).getByRole("button", { name: /Approve Retro Pickleball Club Shirt/i }));
 
-    expect(await within(exportCard).findByText("approved")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Reviewed Packages" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: /Reviewed package: Retro Pickleball Club Shirt/i })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Export package: Retro Pickleball Club Shirt/i })).not.toBeInTheDocument();
     expect(await screen.findByText("Memory items: 1")).toBeInTheDocument();
-    expect(within(exportCard).queryByRole("button", { name: /Approve Retro Pickleball Club Shirt/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
+
+    expect(await screen.findByText("No new export packages need review right now.")).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /Export package: Retro Pickleball Club Shirt/i })).not.toBeInTheDocument();
   });
 });
