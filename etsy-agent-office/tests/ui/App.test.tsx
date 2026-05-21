@@ -54,6 +54,25 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Run cycle" })).toBeEnabled();
   });
 
+  it("shows an error when repository save fails during a manual cycle", async () => {
+    const repository: OfficeRepository = {
+      async loadSnapshot() {
+        return createInitialSnapshot();
+      },
+      async saveSnapshot() {
+        throw new Error("Supabase save failed.");
+      }
+    };
+
+    render(<App repositorySelection={selection(repository, "Supabase")} />);
+
+    expect(await screen.findByText("Persistence: Supabase")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run cycle" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Supabase save failed.");
+    expect(screen.queryByText(/Etsy sandbox cycle ready for Board review/i)).not.toBeInTheDocument();
+  });
+
   it("runs a cycle and shows board room and export queue output", async () => {
     render(<App />);
 
