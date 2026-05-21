@@ -75,10 +75,17 @@ describe("selectOfficeRepository", () => {
 
   it("uses memory when explicitly configured", async () => {
     const storage = createStorage();
+    const { client } = createMockSupabaseClient();
+    const createSupabaseClient = vi.fn(() => client);
     const selection = selectOfficeRepository({
       initialSnapshot: createInitialSnapshot(),
-      env: { VITE_OFFICE_PERSISTENCE: "memory" },
-      storage
+      env: {
+        VITE_OFFICE_PERSISTENCE: "memory",
+        VITE_SUPABASE_URL: "https://example.supabase.co",
+        VITE_SUPABASE_ANON_KEY: "anon-key"
+      },
+      storage,
+      createSupabaseClient
     });
 
     await selection.repository.saveSnapshot(snapshotWithMemory("Stored in memory."));
@@ -91,7 +98,34 @@ describe("selectOfficeRepository", () => {
     expect(storage.key).not.toHaveBeenCalled();
     expect(storage.removeItem).not.toHaveBeenCalled();
     expect(storage.clear).not.toHaveBeenCalled();
+    expect(createSupabaseClient).not.toHaveBeenCalled();
     expect(loaded.memory[0].text).toBe("Stored in memory.");
+  });
+
+  it("does not create a Supabase client when local is explicitly configured", async () => {
+    const storage = createStorage();
+    const { client } = createMockSupabaseClient();
+    const createSupabaseClient = vi.fn(() => client);
+    const selection = selectOfficeRepository({
+      initialSnapshot: createInitialSnapshot(),
+      env: {
+        VITE_OFFICE_PERSISTENCE: "local",
+        VITE_SUPABASE_URL: "https://example.supabase.co",
+        VITE_SUPABASE_ANON_KEY: "anon-key"
+      },
+      storage,
+      createSupabaseClient
+    });
+
+    await selection.repository.saveSnapshot(snapshotWithMemory("Stored in explicit local."));
+
+    expect(selection.kind).toBe("local");
+    expect(selection.label).toBe("Local");
+    expect(createSupabaseClient).not.toHaveBeenCalled();
+    expect(storage.setItem).toHaveBeenCalledWith(
+      "etsy-agent-office:snapshot",
+      expect.stringContaining("Stored in explicit local.")
+    );
   });
 
   it("falls back to memory with a setup error when Supabase is explicit without credentials", async () => {

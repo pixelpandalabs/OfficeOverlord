@@ -83,19 +83,22 @@ export function selectOfficeRepository(options: SelectOfficeRepositoryOptions = 
   const mode = env.VITE_OFFICE_PERSISTENCE ?? "auto";
   const snapshotId = env.VITE_OFFICE_SNAPSHOT_ID ?? "default";
   const configured = hasSupabaseConfig(env);
-  const client =
-    options.supabaseClient !== undefined
-      ? options.supabaseClient
-      : configured
-        ? (options.createSupabaseClient ?? createOptionalSupabaseClient)()
-        : null;
 
-  if ((mode === "auto" || mode === "supabase") && client !== null) {
-    return supabaseSelection(initialSnapshot, snapshotId, client);
-  }
+  if (mode === "auto" || mode === "supabase") {
+    const client =
+      options.supabaseClient !== undefined
+        ? options.supabaseClient
+        : configured
+          ? (options.createSupabaseClient ?? createOptionalSupabaseClient)()
+          : null;
 
-  if (mode === "supabase") {
-    return memorySelection(initialSnapshot, missingSupabaseConfigError);
+    if (client !== null) {
+      return supabaseSelection(initialSnapshot, snapshotId, client);
+    }
+
+    if (mode === "supabase") {
+      return memorySelection(initialSnapshot, missingSupabaseConfigError);
+    }
   }
 
   if (mode === "memory") {
