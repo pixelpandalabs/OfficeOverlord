@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createMemoryRepository } from "./data/repository";
 import { decisionToMemory } from "./domain/memory";
+import { buildApprovedProductionExports } from "./domain/productionExports";
 import { createInitialSnapshot } from "./domain/seed";
 import type { OfficeSnapshot, ReviewDecision } from "./domain/types";
 import { OfficeCanvas } from "./office/OfficeCanvas";
 import { AgentDetailPanel } from "./ui/AgentDetailPanel";
 import { BoardRoomPanel } from "./ui/BoardRoomPanel";
 import { ExportQueue } from "./ui/ExportQueue";
+import { ProductionPanel } from "./ui/ProductionPanel";
 import { createMutationQueue } from "./workers/mutationQueue";
 import { runCycle } from "./workers/runCycle";
 import { createCycleScheduler } from "./workers/scheduler";
@@ -21,6 +23,7 @@ export function App() {
   const [isAutoRunning, setIsAutoRunning] = useState(false);
   const [operationError, setOperationError] = useState<string | null>(null);
   const mutationQueue = useMemo(() => createMutationQueue(), []);
+  const productionExports = useMemo(() => buildApprovedProductionExports(snapshot), [snapshot]);
 
   const queueRunCycle = useCallback(() => {
     return mutationQueue.enqueue(async () => runCycle(repository));
@@ -129,6 +132,7 @@ export function App() {
           onApprove={(packageId, note) => updateExportStatus(packageId, "approved", note)}
           onReject={(packageId, note) => updateExportStatus(packageId, "rejected", note)}
         />
+        <ProductionPanel productionExports={productionExports} />
       </aside>
     </main>
   );
