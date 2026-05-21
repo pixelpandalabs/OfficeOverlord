@@ -83,3 +83,138 @@ textarea {
     border-top: 1px solid #c9c1b3;
   }
 }
+
+.ops-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.primary-action,
+.review-controls button,
+.agent-row {
+  border: 1px solid #a9b29f;
+  background: #fffdf8;
+  color: #17201a;
+  cursor: pointer;
+}
+
+.primary-action {
+  min-height: 40px;
+  border-color: #2e6f4e;
+  background: #2e6f4e;
+  color: #fff;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #ddd5c8;
+  padding-top: 16px;
+}
+
+.panel-section h2,
+.panel-section h3 {
+  margin: 0;
+}
+
+.panel-section h2 {
+  font-size: 1rem;
+}
+
+.panel-section h3 {
+  font-size: 0.92rem;
+}
+
+.panel-section ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.agent-list,
+.export-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.agent-row.active {
+  border-color: #2e6f4e;
+  background: #e8f1e6;
+}
+
+.agent-row small {
+  color: #637166;
+  white-space: nowrap;
+}
+
+.detail-block,
+.export-card {
+  border: 1px solid #ddd5c8;
+  border-radius: 6px;
+  background: #fffdf8;
+  padding: 12px;
+}
+
+.detail-block p,
+.export-card p {
+  margin: 6px 0 0;
+}
+
+.review-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.review-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #4c594f;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.review-controls textarea {
+  min-height: 64px;
+  resize: vertical;
+  border: 1px solid #c9c1b3;
+  border-radius: 6px;
+  padding: 8px;
+  background: #fff;
+  color: #17201a;
+}
+
+.review-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.review-actions button {
+  min-height: 34px;
+  border-radius: 6px;
+  padding: 0 10px;
+}
+
+.memory-count {
+  margin: 0;
+  color: #4c594f;
+  font-weight: 700;
+}
