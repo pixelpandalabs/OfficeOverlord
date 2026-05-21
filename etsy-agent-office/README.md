@@ -22,8 +22,11 @@ npm run write:export
 2. Click `Run cycle` or start 15-minute auto-run.
 3. Review the Board Room report.
 4. Approve or reject each export package with a note.
-5. Use the review notes as in-session guidance while persistence is still in-memory. Rejected listing titles are avoided during later cycles in the same dashboard session.
-6. Run `npm run write:export` when you want fresh local `manifest.md` and `listing.json` files for manual Etsy upload prep.
+5. Approved packages appear in `Production`.
+6. Click `Export Approved Packages` to generate browser-visible `manifest.md` and `listing.json` content.
+7. Use that generated content for manual Etsy listing prep.
+
+Rejected listing titles are avoided during later cycles in the same dashboard session. The optional `npm run write:export` command still exists for headless smoke runs, but the normal dashboard flow no longer requires PowerShell export generation.
 
 The dashboard and headless export script do not share state yet. The dashboard review queue is in-memory, while `npm run write:export` creates a new deterministic sandbox cycle. Shared persistence is the next Supabase wiring step.
 

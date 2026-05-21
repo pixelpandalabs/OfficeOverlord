@@ -30,6 +30,8 @@ export class OfficeScene extends Phaser.Scene {
   private roomLabels: Phaser.GameObjects.Text[] = [];
   private agentRenders = new Map<string, AgentRender>();
   private activeRoomIds = new Set<string>();
+  private motionGeneration = 0;
+  private motionSettleTimer?: number;
 
   constructor(snapshot?: OfficeSnapshot) {
     super("OfficeScene");
@@ -124,20 +126,39 @@ export class OfficeScene extends Phaser.Scene {
         return;
       }
 
-      this.game.canvas.dataset.officeMotionState = "moving";
+      const motionGeneration = this.markMotionStarted();
       this.tweens.killTweensOf([render.avatar, render.statusPill]);
+      if (hasMoved) {
+        this.tweens.add({
+          targets: [render.avatar],
+          x: agent.x,
+          y: agent.y,
+          duration: 450,
+          ease: "Sine.easeInOut",
+          onUpdate: () => {
+            this.positionAgentRender(render, render.avatar.x, render.avatar.y);
+          },
+          onComplete: () => {
+            this.positionAgentRender(render, agent.x, agent.y);
+            this.markMotionSettled(motionGeneration);
+          }
+        });
+        return;
+      }
+
+      this.positionAgentRender(render, agent.x, agent.y);
       this.tweens.add({
         targets: [render.avatar],
-        x: agent.x,
-        y: agent.y,
-        duration: 450,
+        y: agent.y - 8,
+        duration: 225,
         ease: "Sine.easeInOut",
+        yoyo: true,
         onUpdate: () => {
           this.positionAgentRender(render, render.avatar.x, render.avatar.y);
         },
         onComplete: () => {
           this.positionAgentRender(render, agent.x, agent.y);
-          this.game.canvas.dataset.officeMotionState = "settled";
+          this.markMotionSettled(motionGeneration);
         }
       });
     });
@@ -177,6 +198,25 @@ export class OfficeScene extends Phaser.Scene {
     render.nameLabel.setPosition(x - 38, y + 22);
     render.statusPill.setPosition(x, y - 24);
     render.statusLabel.setPosition(x - 28, y - 31);
+  }
+
+  private markMotionStarted(): number {
+    const motionGeneration = this.motionGeneration + 1;
+    this.motionGeneration = motionGeneration;
+    this.game.canvas.dataset.officeMotionState = "moving";
+    const browserWindow = this.game.canvas.ownerDocument.defaultView;
+    if (browserWindow && this.motionSettleTimer !== undefined) {
+      browserWindow.clearTimeout(this.motionSettleTimer);
+    }
+    this.motionSettleTimer = browserWindow?.setTimeout(() => this.markMotionSettled(motionGeneration), 700);
+    this.time.delayedCall(650, () => this.markMotionSettled(motionGeneration));
+    return motionGeneration;
+  }
+
+  private markMotionSettled(motionGeneration: number) {
+    if (this.motionGeneration === motionGeneration) {
+      this.game.canvas.dataset.officeMotionState = "settled";
+    }
   }
 
   private markCanvasRendered(snapshot: OfficeSnapshot) {
