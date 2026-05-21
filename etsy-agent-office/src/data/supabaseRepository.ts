@@ -10,8 +10,24 @@ interface SupabaseRepositoryOptions {
   fallbackSnapshot?: OfficeSnapshot;
 }
 
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+    return error.message;
+  }
+
+  return String(error);
+}
+
+function supabaseSnapshotError(action: "load" | "save", error: unknown): Error {
+  return new Error(`Failed to ${action} Supabase office snapshot: ${errorMessage(error)}`, { cause: error });
+}
+
 export function createSupabaseRepository(options: SupabaseRepositoryOptions = {}): OfficeRepository {
-  const client = options.client ?? createOptionalSupabaseClient();
+  const client = options.client === undefined ? createOptionalSupabaseClient() : options.client;
   const snapshotId = options.snapshotId ?? "default";
   const fallbackSnapshot = options.fallbackSnapshot ?? createInitialSnapshot();
 
@@ -28,7 +44,7 @@ export function createSupabaseRepository(options: SupabaseRepositoryOptions = {}
         .maybeSingle();
 
       if (error !== null) {
-        throw error;
+        throw supabaseSnapshotError("load", error);
       }
 
       if (data?.snapshot === undefined || data.snapshot === null) {
@@ -46,7 +62,7 @@ export function createSupabaseRepository(options: SupabaseRepositoryOptions = {}
       });
 
       if (error !== null) {
-        throw error;
+        throw supabaseSnapshotError("save", error);
       }
     }
   };

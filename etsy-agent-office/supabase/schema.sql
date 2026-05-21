@@ -5,11 +5,24 @@ create table if not exists office_snapshots (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists rooms (
+  id text primary key,
+  snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
+  name text not null,
+  x numeric not null,
+  y numeric not null,
+  width numeric not null,
+  height numeric not null,
+  color integer not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists departments (
   id text primary key,
   snapshot_id text not null default 'default' references office_snapshots(id) on delete cascade,
   name text not null,
-  room_id text not null,
+  room_id text not null references rooms(id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -20,7 +33,7 @@ create table if not exists agents (
   name text not null,
   role text not null,
   department_id text not null references departments(id) on delete cascade,
-  room_id text not null,
+  room_id text not null references rooms(id) on delete cascade,
   status text not null,
   current_task text not null,
   x numeric not null,

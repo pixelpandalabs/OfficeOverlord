@@ -23,33 +23,74 @@ export function createMemoryRepository(initialSnapshot: OfficeSnapshot): OfficeR
   };
 }
 
+function getBrowserStorage(): Storage | undefined {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 export function createLocalStorageRepository(
   initialSnapshot: OfficeSnapshot = createInitialSnapshot(),
   storageKey = "etsy-agent-office:snapshot",
-  storage: Storage | undefined = globalThis.localStorage
+  storage: Storage | undefined = getBrowserStorage()
 ): OfficeRepository {
   const fallbackRepository = createMemoryRepository(initialSnapshot);
+  let activeStorage = storage;
 
-  if (storage === undefined) {
-    return fallbackRepository;
+  function disableStorage(): void {
+    activeStorage = undefined;
+  }
+
+  function readStoredSnapshot(): OfficeSnapshot | undefined {
+    if (activeStorage === undefined) {
+      return undefined;
+    }
+
+    try {
+      const storedSnapshot = activeStorage.getItem(storageKey);
+
+      if (storedSnapshot === null) {
+        return undefined;
+      }
+
+      return cloneSnapshot(JSON.parse(storedSnapshot) as OfficeSnapshot);
+    } catch {
+      disableStorage();
+      return undefined;
+    }
+  }
+
+  function writeStoredSnapshot(snapshot: OfficeSnapshot): void {
+    if (activeStorage === undefined) {
+      return;
+    }
+
+    try {
+      activeStorage.setItem(storageKey, JSON.stringify(snapshot));
+    } catch {
+      disableStorage();
+    }
   }
 
   return {
     async loadSnapshot() {
-      const storedSnapshot = storage.getItem(storageKey);
+      const storedSnapshot = readStoredSnapshot();
 
-      if (storedSnapshot === null) {
-        const snapshot = await fallbackRepository.loadSnapshot();
-        storage.setItem(storageKey, JSON.stringify(snapshot));
-        return snapshot;
+      if (storedSnapshot !== undefined) {
+        await fallbackRepository.saveSnapshot(storedSnapshot);
+        return storedSnapshot;
       }
 
-      return cloneSnapshot(JSON.parse(storedSnapshot) as OfficeSnapshot);
+      const fallbackSnapshot = await fallbackRepository.loadSnapshot();
+      writeStoredSnapshot(fallbackSnapshot);
+      return fallbackSnapshot;
     },
     async saveSnapshot(snapshot) {
       const clonedSnapshot = cloneSnapshot(snapshot);
-      storage.setItem(storageKey, JSON.stringify(clonedSnapshot));
       await fallbackRepository.saveSnapshot(clonedSnapshot);
+      writeStoredSnapshot(clonedSnapshot);
     }
   };
 }
