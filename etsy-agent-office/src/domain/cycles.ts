@@ -14,7 +14,7 @@ function addMinutes(date: Date, minutes: number): Date {
 }
 
 function cycleIdFor(startedAt: Date): string {
-  return `cycle-${startedAt.toISOString().replace(/\D/g, "").slice(0, 14)}`;
+  return `cycle-${startedAt.getTime()}`;
 }
 
 function createIdeas(cycleId: string, createdAt: string): IdeaCandidate[] {
@@ -95,11 +95,13 @@ function createDraft(idea: IdeaCandidate, createdAt: string, index: number): Lis
 }
 
 function createExportPackage(draft: ListingDraft, createdAt: string, index: number): ExportPackage {
+  const exportId = draft.id.replace("-draft-", "-export-");
+
   return {
-    id: `${draft.id.replace("-draft-", "-export-")}`,
+    id: exportId,
     draftId: draft.id,
     status: "ready_for_review",
-    folderName: `${draft.id}-etsy-upload`,
+    folderName: `${exportId}-etsy-upload`,
     listingData: {
       ...draft,
       tags: [...draft.tags],
