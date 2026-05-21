@@ -16,6 +16,7 @@ test("renders the office and updates it after a manual cycle", async ({ page }) 
   expect(canvasBox?.width).toBeGreaterThan(400);
   expect(canvasBox?.height).toBeGreaterThan(300);
   await expect(canvas).toHaveAttribute("data-office-rendered-cycle-id", "initial");
+  await expect(canvas).toHaveAttribute("data-office-motion-state", "idle");
 
   await expect(page.getByText("Etsy sandbox cycle ready for Board review")).toHaveCount(0);
   await expect(page.getByRole("article", { name: /Export package:/ })).toHaveCount(0);
@@ -27,4 +28,6 @@ test("renders the office and updates it after a manual cycle", async ({ page }) 
   await expect(canvases).toHaveCount(1);
   await expect(canvas).not.toHaveAttribute("data-office-rendered-cycle-id", "initial");
   await expect(canvas).toHaveAttribute("data-office-rendered-export-status", "waiting_for_approval");
+  await expect(canvas).toHaveAttribute("data-office-motion-state", "settled");
+  await expect(canvas).toHaveAttribute("data-office-label-mode", "compact");
 });
