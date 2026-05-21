@@ -146,3 +146,19 @@ create table if not exists settings (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Browser clients use the anon key. Keep all tables deny-by-default until
+-- least-privilege RLS policies are intentionally added for Supabase persistence.
+alter table office_snapshots enable row level security;
+alter table rooms enable row level security;
+alter table departments enable row level security;
+alter table agents enable row level security;
+alter table work_cycles enable row level security;
+alter table ideas enable row level security;
+alter table opportunity_scores enable row level security;
+alter table listing_drafts enable row level security;
+alter table export_packages enable row level security;
+alter table board_reports enable row level security;
+alter table review_decisions enable row level security;
+alter table memory_items enable row level security;
+alter table settings enable row level security;

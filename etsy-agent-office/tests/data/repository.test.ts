@@ -196,8 +196,13 @@ describe("createLocalStorageRepository", () => {
 
     await repository.saveSnapshot(snapshotWithMemory("Recovered storage."));
     const second = await repository.loadSnapshot();
+    const storedSnapshot = JSON.parse(storage.getItem("snapshot") ?? "null") as OfficeSnapshot;
+    const freshRepository = createLocalStorageRepository(createInitialSnapshot(), "snapshot", storage);
+    const third = await freshRepository.loadSnapshot();
 
     expect(second.memory[0].text).toBe("Recovered storage.");
+    expect(storedSnapshot.memory[0].text).toBe("Recovered storage.");
+    expect(third.memory[0].text).toBe("Recovered storage.");
   });
 });
 

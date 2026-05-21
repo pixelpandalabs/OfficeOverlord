@@ -48,16 +48,22 @@ export function createLocalStorageRepository(
       return undefined;
     }
 
+    let storedSnapshot: string | null;
+
     try {
-      const storedSnapshot = activeStorage.getItem(storageKey);
-
-      if (storedSnapshot === null) {
-        return undefined;
-      }
-
-      return cloneSnapshot(JSON.parse(storedSnapshot) as OfficeSnapshot);
+      storedSnapshot = activeStorage.getItem(storageKey);
     } catch {
       disableStorage();
+      return undefined;
+    }
+
+    if (storedSnapshot === null) {
+      return undefined;
+    }
+
+    try {
+      return cloneSnapshot(JSON.parse(storedSnapshot) as OfficeSnapshot);
+    } catch {
       return undefined;
     }
   }
