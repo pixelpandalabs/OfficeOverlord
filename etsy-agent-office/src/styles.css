@@ -125,6 +125,22 @@ textarea {
   font-weight: 700;
 }
 
+.section-heading-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading-row p {
+  margin-top: 4px;
+}
+
+.secondary-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .panel-section {
   display: flex;
   flex-direction: column;
@@ -247,6 +263,34 @@ textarea {
 .review-complete {
   color: #2e6f4e;
   font-weight: 700;
+}
+
+.production-export-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.production-export-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  color: #4c594f;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.production-export-card textarea {
+  min-height: 140px;
+  resize: vertical;
+  border: 1px solid #c9c1b3;
+  border-radius: 6px;
+  padding: 8px;
+  background: #fff;
+  color: #17201a;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.78rem;
 }
 
 .office-canvas {
