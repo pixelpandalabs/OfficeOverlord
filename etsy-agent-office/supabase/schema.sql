@@ -162,3 +162,27 @@ alter table board_reports enable row level security;
 alter table review_decisions enable row level security;
 alter table memory_items enable row level security;
 alter table settings enable row level security;
+
+-- Owner-run sandbox policy examples:
+-- WARNING: if these are enabled, any holder of the anon key can read and upsert
+-- the single office_snapshots row where id = 'default'. This is suitable only for
+-- a private owner-run sandbox, not production marketplace security.
+--
+-- create policy office_snapshots_anon_select
+-- on public.office_snapshots
+-- for select
+-- to anon
+-- using (id = 'default');
+--
+-- create policy office_snapshots_anon_insert
+-- on public.office_snapshots
+-- for insert
+-- to anon
+-- with check (id = 'default');
+--
+-- create policy office_snapshots_anon_update
+-- on public.office_snapshots
+-- for update
+-- to anon
+-- using (id = 'default')
+-- with check (id = 'default');

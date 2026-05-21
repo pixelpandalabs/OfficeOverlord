@@ -36,16 +36,27 @@ This version does not publish to Etsy, spend money, message customers, change ac
 
 ## Supabase
 
-The app currently runs with an in-memory repository so the foundation is easy to test locally. Supabase-ready schema and adapter boundaries are included for the next persistence step.
+The dashboard can persist the whole office snapshot to Supabase so cycles, review queues, production packages, decisions, and memory items survive page reloads and can be reused across sessions. Without Supabase settings, the app uses browser `localStorage`; if browser storage is unavailable, it falls back to in-memory state for the current session.
 
-Set these environment variables when a Supabase project is ready:
+Set these environment variables before starting Vite:
 
 ```powershell
 $env:VITE_SUPABASE_URL="https://your-project.supabase.co"
 $env:VITE_SUPABASE_ANON_KEY="your-anon-key"
+$env:VITE_OFFICE_PERSISTENCE="supabase"
+$env:VITE_OFFICE_SNAPSHOT_ID="default"
 ```
 
-Apply `supabase/schema.sql` to create the tables. Row-level security is enabled deny-by-default, so add least-privilege policies before using browser persistence with a real project. The current Supabase adapter stores whole snapshots, so add optimistic concurrency, append-only writes, or an RPC update path before running multiple browser tabs or headless workers against the same project.
+`VITE_OFFICE_PERSISTENCE` supports four modes:
+
+- `auto`: use Supabase when URL and anon key are present, otherwise use `localStorage` with memory fallback.
+- `supabase`: require Supabase settings and persist the configured snapshot row.
+- `local`: force browser `localStorage` persistence.
+- `memory`: force in-memory state only.
+
+Apply `supabase/schema.sql` in the Supabase SQL editor before using Supabase persistence. Row-level security is enabled on every table. The schema includes commented owner-run sandbox policies that allow anon `select`, `insert`, and `update` only on the `office_snapshots` row where `id = 'default'`. Those examples are for a private owner-run sandbox only: any holder of the anon key could read or upsert that single snapshot row, so they are not production marketplace security.
+
+This phase stores whole office snapshots. Later phases can move persistence toward append-only events, normalized tables, authenticated users, and multi-worker conflict handling.
 
 ## Migration Notes
 
