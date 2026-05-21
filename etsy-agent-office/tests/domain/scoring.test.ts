@@ -49,4 +49,61 @@ describe("scoreOpportunity", () => {
 
     expect(scoreOpportunity(idea).recommendation).toBe("reject");
   });
+
+  it("rejects risk values that round into the high-risk threshold", () => {
+    const idea: IdeaCandidate = {
+      id: "idea-3",
+      cycleId: "cycle-1",
+      title: "Popular Fan Art Shirt",
+      productType: "t-shirt",
+      niche: "fan art",
+      rationale: "Strong demand but risk rounds into the rejection band.",
+      demandSignal: 10,
+      competitionSignal: 0,
+      noveltySignal: 10,
+      productionEffort: 0,
+      riskSignal: 7.6,
+      createdAt: "2026-05-21T09:00:00.000Z"
+    };
+
+    expect(scoreOpportunity(idea).recommendation).toBe("reject");
+  });
+
+  it("holds mid-scoring ideas that are not high risk", () => {
+    const idea: IdeaCandidate = {
+      id: "idea-4",
+      cycleId: "cycle-1",
+      title: "Neighborhood Garden Sticker",
+      productType: "sticker",
+      niche: "gardeners",
+      rationale: "Moderate demand and effort with no clear reject signal.",
+      demandSignal: 5,
+      competitionSignal: 5,
+      noveltySignal: 5,
+      productionEffort: 5,
+      riskSignal: 5,
+      createdAt: "2026-05-21T09:00:00.000Z"
+    };
+
+    expect(scoreOpportunity(idea).recommendation).toBe("hold");
+  });
+
+  it("rejects low-total ideas below the viability threshold", () => {
+    const idea: IdeaCandidate = {
+      id: "idea-5",
+      cycleId: "cycle-1",
+      title: "Generic Office Magnet",
+      productType: "magnet",
+      niche: "office decor",
+      rationale: "Weak demand with high competition and effort.",
+      demandSignal: 1,
+      competitionSignal: 9,
+      noveltySignal: 1,
+      productionEffort: 9,
+      riskSignal: 7,
+      createdAt: "2026-05-21T09:00:00.000Z"
+    };
+
+    expect(scoreOpportunity(idea).recommendation).toBe("reject");
+  });
 });

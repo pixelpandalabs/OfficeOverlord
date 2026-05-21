@@ -28,9 +28,9 @@ export const agents: Agent[] = [
 
 export function createInitialSnapshot(): OfficeSnapshot {
   return {
-    rooms,
-    departments,
-    agents,
+    rooms: rooms.map((room) => ({ ...room })),
+    departments: departments.map((department) => ({ ...department })),
+    agents: agents.map((agent) => ({ ...agent })),
     ideas: [],
     scores: [],
     drafts: [],
